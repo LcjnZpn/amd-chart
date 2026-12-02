@@ -1,0 +1,88 @@
+# AMD Chart als Android-App
+
+Dieses Projekt baut automatisch und kostenlos auf GitHub:
+
+- **eine echte Android-App (APK)** zum Installieren auf dem Handy
+- **eine Web-App**, die du über Chrome als App mit eigenem Symbol installieren kannst
+
+Du brauchst einmalig ein kostenloses GitHub-Konto. Die Schritte 1 bis 4 gehen am besten am PC (ca. 10 Minuten).
+
+## 1. GitHub-Konto anlegen
+
+Auf <https://github.com/signup> kostenlos registrieren.
+
+## 2. Neues Projekt (Repository) anlegen
+
+1. Oben rechts auf **+** → **New repository**.
+2. Name: `amd-chart`
+3. **Public** auswählen (nötig für die kostenlose Web-App; im Projekt stehen keine Passwörter oder privaten Daten).
+4. **Create repository** klicken.
+
+## 3. Dateien hochladen
+
+1. Die ZIP-Datei entpacken.
+2. Im neuen Repository auf den Link **uploading an existing file** klicken.
+3. **Alles** aus dem entpackten Ordner in das Fenster ziehen: die Ordner `.github`, `android`, `web` und diese Datei.
+   - Der Ordner `.github` ist wichtig – ohne ihn wird nichts gebaut. Am Mac ist er versteckt: im Finder `Cmd + Shift + .` drücken.
+4. Unten auf **Commit changes** klicken.
+
+## 4. Web-App einschalten
+
+**Settings** → links **Pages** → bei **Source** „**GitHub Actions**“ auswählen.
+
+## 5. Warten, bis gebaut ist
+
+Reiter **Actions** öffnen. Dort laufen zwei Abläufe:
+
+- **Android-App bauen** (ca. 3–5 Minuten)
+- **Web-App veröffentlichen**
+
+Grüner Haken = fertig. Ist „Web-App veröffentlichen“ rot, weil Schritt 4 erst danach kam: den Ablauf öffnen und **Re-run all jobs** klicken.
+
+Ist „Android-App bauen“ rot: den Ablauf öffnen, den roten Schritt aufklappen und einen Screenshot an Claude schicken.
+
+## 6. App aufs Handy
+
+**Android-App (APK):** Auf dem Handy im Browser öffnen (DEINNAME durch deinen GitHub-Namen ersetzen):
+
+`https://github.com/DEINNAME/amd-chart/releases/download/app/AMD-Chart.apk`
+
+Datei öffnen → wenn gefragt, **„Apps aus dieser Quelle zulassen“** für Chrome erlauben → **Installieren**.
+Warnt Google Play Protect vor einer „unbekannten App“: **Trotzdem installieren** – die App kommt nur nicht aus dem Play Store.
+
+**Oder Web-App:** `https://DEINNAME.github.io/amd-chart/` in Chrome öffnen → Menü **⋮** → **App installieren** bzw. **Zum Startbildschirm hinzufügen**.
+
+## Börsen
+
+Die App holt Kurse von 18 Märkten: **Binance, Bybit, OKX, Bitget, Gate, MEXC, KuCoin** (je Spot und Futures), **Coinbase, Kraken, HTX** (Spot) und **Bitunix** (Futures).
+
+- Coinbase und Kraken handeln in **US-Dollar** statt USDT. Der Kurs ist praktisch gleich.
+- Kraken und HTX liefern nur die letzten 720 bzw. 2000 Kerzen. Im 1-Minuten-Chart sind das bei Kraken nur 12 Stunden.
+- **5s- und 10s-Chart:** Binance Spot lädt rund 1½ Stunden Verlauf. Bei den anderen Börsen baut die App die Kerzen aus den letzten Trades – der Verlauf ist anfangs kurz und wächst, solange der Chart offen ist. Bitunix bietet keine Sekunden-Daten.
+- Viele Börsen (u. a. KuCoin, MEXC, Gate, HTX, Kraken) sperren den Abruf aus einer normalen Webseite. **In der Android-App** holt die App die Daten selbst ab, dort gehen alle Börsen. In der Web-App bzw. im Browser zeigt der Chart dann „Keine Verbindung … in der Android-App klappt es“.
+
+## Papiertrading und Alarm
+
+Im Reiter **Signale** unter dem Setup-Scanner:
+
+- **Papiertrading an:** Jedes neue Setup im offenen Chart wird mit Spielgeld gehandelt – mit Entry, Stop, Ziel, Gebühren und Hebel. Kontostand, Trefferquote und alle Trades werden gespeichert.
+- **Alarm an:** Ton, Vibration und Benachrichtigung bei jedem neuen Setup und wenn ein Papier-Trade geschlossen wird. Beim ersten Mal fragt Android, ob die App Benachrichtigungen zeigen darf – **Zulassen**.
+- **Im Hintergrund weiterlaufen** (unter „Einstellungen Spielgeld & Alarm“, nur in der Android-App): Die App läuft weiter, auch wenn der Bildschirm aus ist. Oben in der Leiste steht dann „AMD Chart beobachtet den Markt“. Das kostet etwas Akku. Tippe zusätzlich auf **Akku-Optimierung ausschalten**, sonst kann Android die App nach einiger Zeit trotzdem schlafen legen.
+- Wischst du die App aus der Liste der offenen Apps, stoppt alles.
+
+
+Bekommst du von Claude eine neue Version **nur der Chart-Seite**:
+
+1. Im Repository den Ordner `web` öffnen → **Add file** → **Upload files** → die neue `index.html` hineinziehen → **Commit changes**.
+2. Ein paar Minuten warten, bis unter **Actions** alles grün ist.
+3. Die APK wie in Schritt 6 neu herunterladen und **über die alte App** installieren. Favoriten und Einstellungen bleiben erhalten. Die Web-App aktualisiert sich von selbst.
+
+Bekommst du ein **neues ZIP** (wenn sich auch die Android-Hülle ändert): ZIP entpacken, im Repository **Add file** → **Upload files** → wieder **alles** hineinziehen (`.github`, `android`, `web`, diese Datei) → **Commit changes**. Gleichnamige Dateien werden einfach ersetzt. Danach weiter mit Punkt 2 und 3.
+
+## Was im Projekt steckt
+
+| Ordner | Inhalt |
+|---|---|
+| `web/` | Die Chart-Seite, Chart-Bibliothek, App-Symbole, Web-App-Dateien |
+| `android/` | Android-Hülle: zeigt `web/` im Vollbild, hält den Bildschirm an, öffnet fremde Links im Browser, holt die Börsendaten ab |
+| `.github/workflows/` | Die automatischen Bau-Abläufe für APK und Web-App |
