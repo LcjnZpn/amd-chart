@@ -105,7 +105,32 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 .form .full{grid-column:1/-1}
 .pptg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:10px}.pptg .btn{width:100%}#ppHint{font-size:13px;margin-bottom:10px}.ppeq{display:block;width:100%;height:56px;margin:10px 0 4px}#ppCard h3{font:600 13px/1.3 Inter,sans-serif;color:var(--mute);margin:14px 0 4px}.pprow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.pprow small{color:var(--mute);font-size:12px}.ppr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;white-space:nowrap}.ppr .btn{height:34px;margin-top:4px;padding:0 10px;font-size:13px}.ppd{margin-top:8px}.ppd summary{min-height:40px}#ppCard [hidden]{display:none!important}#ppKv dd.up{color:var(--up)}#ppKv dd.dn{color:var(--down)}
-
+.up{color:var(--up)}.dn{color:var(--down)}
+/* Trades: Börsen-Ansicht unter dem Chart */
+.trades{border-top:1px solid var(--line);padding:10px max(2vw,12px) 16px}
+.thead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ttab{height:38px;padding:0 14px;border:1px solid var(--line);border-radius:19px;background:var(--panel);font-size:14px;font-weight:500;cursor:pointer;color:var(--ink)}
+.ttab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tacc{margin-left:auto;font-size:13px;color:var(--mute);text-align:right;line-height:1.35}.tacc b{color:var(--ink);font-weight:600}
+.ticket{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto auto;gap:8px;align-items:end;margin:0 0 6px}
+.ticket label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}
+.ticket input{height:42px;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 10px;font-size:16px;color:var(--ink)}
+.ticket .tb{height:42px;min-width:96px;border:0;border-radius:10px;color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+.ticket .tb.L{background:var(--up)}.ticket .tb.S{background:var(--down)}
+#tInfo{font-size:13px;color:var(--mute);margin:0 0 6px}#tInfo.err{color:var(--down)}#tInfo.ok{color:var(--up)}
+.tpos{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;cursor:pointer;background:var(--bg)}
+.tpos.cur{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.tpos:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.trow1{display:flex;align-items:center;gap:10px}.trow1>div{flex:1}
+.trow1 .tc{font:600 17px 'Space Grotesk',Inter,sans-serif;margin-right:6px}
+.tbadge{font-size:12px;font-weight:600;padding:2px 7px;border-radius:6px;color:#fff;white-space:nowrap}.tbadge.L{background:var(--up)}.tbadge.S{background:var(--down)}
+.trow1 small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow1 .btn{flex:none;height:36px;padding:0 12px;font-size:13px}
+.tpnl{display:flex;gap:22px;margin:6px 0 6px}.tpnl small{display:block;font-size:12px;color:var(--mute)}.tpnl b{font:600 18px 'Space Grotesk',Inter,sans-serif;white-space:nowrap}
+.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 10px;font-size:13px}.tgrid small{display:block;color:var(--mute);font-size:11.5px}.tgrid span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.throw{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}.throw small{color:var(--mute);font-size:12px}
+.throw .ppr{display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap}
+.trades [hidden]{display:none!important}
 .form input,.form select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 10px;font-size:16px;color:var(--ink)}
 .form .chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px}
 .form .chk input{width:22px;height:22px}
@@ -135,6 +160,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 .tools{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:8px 12px;scrollbar-width:none}.tools .btn,.tools select{flex:none;height:40px;font-size:14px}.tools .sep{display:none}
 .tip{max-width:230px;font-size:12.5px}
 .phase{font-size:21px}.card{padding:12px 0}
+.trades{padding:10px 12px 16px}.ticket{grid-template-columns:repeat(2,minmax(0,1fr))}.ticket .tb{min-width:0;height:46px}
+.tacc{flex-basis:100%;text-align:left;margin-left:0}.tgrid{font-size:12.5px;gap:4px 8px}
 .sucols b{font-size:18px}
 @media(orientation:landscape){.chartwrap{height:max(300px,calc(100svh - 120px))}}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.price b{font-size:22px}}
@@ -164,6 +191,21 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 <button class="btn" id="tSu" aria-pressed="true">Setups</button>
 <button class="btn" id="tEng" aria-pressed="true">Engulfing</button>
 </section>
+<section class="trades" id="trades" aria-label="Trades mit Spielgeld">
+<div class="thead"><button type="button" class="ttab on" data-tt="pos" id="ttPos">Positionen</button><button type="button" class="ttab" data-tt="hist" id="ttHist">Verlauf</button><div class="tacc" id="tAcc"></div></div>
+<div id="tPosW">
+<form class="ticket" id="ticket" autocomplete="off">
+<label>Einsatz ($)<input type="number" id="tMar" min="1" step="any" inputmode="decimal"></label>
+<label>Hebel (x)<input type="number" id="tLev" min="1" max="125" step="1" inputmode="numeric"></label>
+<label>Take-Profit<input type="text" id="tTp" inputmode="decimal" placeholder="Preis / 2 %"></label>
+<label>Stop-Loss<input type="text" id="tSl" inputmode="decimal" placeholder="Preis / 1 %"></label>
+<button type="button" class="tb L" data-dir="1">Long</button><button type="button" class="tb S" data-dir="-1">Short</button>
+</form>
+<p id="tInfo"></p>
+<div id="tList"></div>
+</div>
+<div id="tHistW" hidden></div>
+</section>
 </main>
 <aside class="side" id="side" data-tab="signal">
 <nav class="ptabs" id="ptabs" aria-label="Bereiche"><button type="button" data-t="signal">Signale</button><button type="button" data-t="muster">Muster</button><button type="button" data-t="levels">Levels</button><button type="button" data-t="setup">Einstellungen</button></nav>
@@ -171,12 +213,11 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 <div data-tab="signal" class="card" id="suCard"><h2>Setup-Scanner · Long & Short</h2><div class="styles" id="styles" role="group" aria-label="Trading-Stil"></div><p class="empty" id="styleDesc"></p><div id="suNow"></div><div id="suLast"></div><div id="suStats"></div><label class="minsc">Mindest-Punkte für ein Signal<input type="number" id="suMin" min="2" max="9"></label></div>
 <div data-tab="signal" class="card" id="ppCard"><h2>Papiertrading · Spielgeld</h2>
 <div class="pptg"><button class="btn" id="ppOn" type="button" aria-pressed="false">Papiertrading aus</button><button class="btn" id="ppAl" type="button" aria-pressed="false">Alarm aus</button></div>
-<p class="empty" id="ppHint"></p><dl class="kv" id="ppKv"></dl><div id="ppEqW"></div><div id="ppOpenL"></div>
-<details class="ppd"><summary>Letzte Trades</summary><div id="ppHist"></div></details>
+<p class="empty" id="ppHint"></p><dl class="kv" id="ppKv"></dl><div id="ppEqW"></div>
 <details class="ppd"><summary>Einstellungen Spielgeld &amp; Alarm</summary><div class="form">
 <label>Startkapital ($)<input type="number" id="ppStart" min="10" step="10" inputmode="decimal"></label>
 <label>Risiko pro Trade (%)<input type="number" id="ppRisk" min="0.1" max="10" step="0.1" inputmode="decimal"></label>
-<label>Hebel maximal<input type="number" id="ppLev" min="1" max="100" inputmode="numeric"></label>
+<label>Hebel maximal (Setups)<input type="number" id="ppLev" min="1" max="100" inputmode="numeric"></label>
 <label>Gebühr je Seite (%)<input type="number" id="ppFee" min="0" max="1" step="0.01" inputmode="decimal"></label>
 <label class="chk full" id="ppWatchL" hidden><input type="checkbox" id="ppWatch">Im Hintergrund weiterlaufen (Handy-Bildschirm aus)</label>
 <button class="btn full" id="ppBat" type="button" hidden>Akku-Optimierung für die App ausschalten</button>
@@ -546,7 +587,7 @@ const cd=b=>({time:b.ms/1000,open:b.o,high:b.h,low:b.l,close:b.c});
 const vd=b=>({time:b.ms/1000,value:b.v,color:b.c>=b.o?'rgba('+C.vpU+',.35)':'rgba('+C.vpD+',.35)'});
 let vz=1;
 function syncPriceLines(want){const keep=[];
-for(const w of want){const ix=priceLines.findIndex(x=>x.t===w.title);if(ix>=0){const x=priceLines.splice(ix,1)[0],o=x.o;if(o.price!==w.price||o.color!==w.color||o.lineStyle!==w.lineStyle||o.lineVisible!==w.lineVisible)x.pl.applyOptions(w);x.o=w;keep.push(x)}else keep.push({t:w.title,o:w,pl:cs.createPriceLine(w)})}
+for(const w0 of want){const {key,...w}=w0,id=key||w.title,ix=priceLines.findIndex(x=>x.t===id);if(ix>=0){const x=priceLines.splice(ix,1)[0],o=x.o;if(o.price!==w.price||o.color!==w.color||o.lineStyle!==w.lineStyle||o.lineVisible!==w.lineVisible||o.title!==w.title)x.pl.applyOptions(w);x.o=w;keep.push(x)}else keep.push({t:id,o:w,pl:cs.createPriceLine(w)})}
 for(const x of priceLines)cs.removePriceLine(x.pl);priceLines=keep}
 function resetView(){if(!B.length)return;vz=1;stR=null;zc=null;chart.priceScale('right').applyOptions({autoScale:true});const vis=Math.min(B.length,S.tf==='1m'||isSec(S.tf)?240:160);chart.timeScale().setVisibleLogicalRange({from:B.length-vis,to:B.length+6})}
 function zoomY(f){vz=Math.max(.15,Math.min(6,vz*f));stR=null;if(B.length&&zc===null)zc=B[B.length-1].c;chart.priceScale('right').applyOptions({autoScale:true});cs.applyOptions({autoscaleInfoProvider:scaleProv})}
@@ -570,8 +611,14 @@ const want=[];
 if(S.poc){if(pocs.cur!=null)want.push({title:'POC',price:pocs.cur,color:C.poc,lineVisible:false,axisLabelVisible:true});if(pocs.last!=null)want.push({title:'Vortag',price:pocs.last,color:C.prev,lineVisible:false,axisLabelVisible:true})}
 const tr=amd.tr;if(S.amd&&amd.state===3&&tr&&tr.res==='open')for(const [t,p,col,st] of [['Entry',tr.entry,'#3b82f6',0],['Stop',tr.stop,C.down,2],['Ziel',tr.target,C.up,2]])want.push({title:t,price:p,color:col,lineWidth:2,lineStyle:st,lineVisible:true,axisLabelVisible:true});
 const st=SU&&SU.sigs[SU.sigs.length-1];if(st&&st.res==='open'&&!(S.amd&&amd.state===3))for(const [t,p,col,sty] of [['Setup Entry',st.entry,st.dir>0?'#2f80ed':'#e0418f',0],['Setup Stop',st.stop,C.down,2],['Setup Ziel',st.target,C.up,2]])want.push({title:t,price:p,color:col,lineWidth:1,lineStyle:sty,lineVisible:true,axisLabelVisible:true});
+// eigene Positionen auf diesem Coin: Einstieg mit PnL, TP, SL, Liquidation
+for(const p of PP.open){if(p.ex!==S.ex||p.sym!==S.sym)continue;const u=uPnl(p),L=liqOf(p),k='pp'+p.id,o={lineVisible:true,axisLabelVisible:true};
+want.push(Object.assign({key:k+'e',title:(p.dir>0?'Long ':'Short ')+Math.round(levOf(p))+'x '+pnlTxt(u),price:p.entry,color:p.dir>0?C.up:C.down,lineWidth:2,lineStyle:0},o));
+if(p.target!=null)want.push(Object.assign({key:k+'t',title:'TP',price:p.target,color:C.up,lineWidth:1,lineStyle:2},o));
+if(p.stop!=null)want.push(Object.assign({key:k+'s',title:'SL',price:p.stop,color:C.down,lineWidth:1,lineStyle:2},o));
+if(L>0)want.push(Object.assign({key:k+'l',title:'Liq.',price:L,color:'#e88a00',lineWidth:1,lineStyle:1},o))}
 syncPriceLines(want);
-renderPanel(c);renderSetups();renderEngulf();ver++}
+renderPanel(c);renderSetups();renderEngulf();tRender();ver++}
 
 function renderPanel(c){
 const a=amd,last=B[B.length-1],intraday=['1m','5m','15m'].includes(S.tf);let ph='–',cls='',plan='',pos='';
@@ -942,64 +989,136 @@ let AC=null;
 function beep(up){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;[0,.17,.34].forEach((d,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=up?620+i*200:900-i*200;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.15);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.16)})}catch(e){}}
 function notify(title,body){try{if(APP&&APP.notify){APP.notify(title,body);return}if('Notification'in window&&Notification.permission==='granted')new Notification(title,{body})}catch(e){}}
 function alarm(title,body,up){if(!PP.alarm)return;beep(up);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}notify(title,body)}
-function ppSyncWatch(){try{if(APP&&APP.watch)APP.watch(!!(PP.watch&&(PP.on||PP.alarm)))}catch(e){}}
+function ppSyncWatch(){try{if(APP&&APP.watch)APP.watch(!!(PP.watch&&(PP.on||PP.alarm||PP.open.length)))}catch(e){}}
+// --- Hilfen für Positionen
+const MMR=.005; // Erhaltungsmarge für die Liquidation (isoliert), wie bei den meisten Börsen ca. 0,5 %
+const levOf=p=>p.lev||(p.margin>0?p.notional/p.margin:PP.lev);
+function liqOf(p){if(p.liq!==undefined)return p.liq;const L=levOf(p),x=p.dir>0?p.entry*(1-1/L+MMR):p.entry*(1+1/L-MMR);return x>0?x:null}
+const uPnl=p=>p.dir*((p.px||p.entry)-p.entry)*p.qty;
+const pnlTxt=v=>(v>=0?'+':'')+usd(v);
+const fmtN=(x,pr)=>x==null||!isFinite(x)?'–':(+x).toLocaleString('de-DE',{minimumFractionDigits:pr,maximumFractionDigits:pr});
+const prOf=p=>p.prec||precFor(p.entry);
+const ppUsed=()=>PP.open.reduce((s,p)=>s+p.margin,0);
+const ppFree=()=>Math.max(0,PP.bal-ppUsed());
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function ppOpen(g,px){
-if(PP.open.some(p=>p.ex===S.ex&&p.sym===S.sym))return'übersprungen – auf '+coin(S.sym)+' läuft schon eine Position';
+if(PP.open.some(p=>!p.man&&p.ex===S.ex&&p.sym===S.sym))return'übersprungen – auf '+coin(S.sym)+' läuft schon eine Setup-Position';
 const dir=g.dir;if(dir>0?(px<=g.stop||px>=g.target):(px>=g.stop||px<=g.target))return'übersprungen – Kurs ist schon zu weit gelaufen';
 const dist=Math.abs(px-g.stop);if(!(dist>0))return'übersprungen';
-const used=PP.open.reduce((s,p)=>s+p.margin,0),free=Math.max(0,PP.bal-used);let qty=PP.bal*PP.risk/100/dist,notional=qty*px;
+const free=ppFree();let qty=PP.bal*PP.risk/100/dist,notional=qty*px;
 if(notional>free*PP.lev){notional=free*PP.lev;qty=notional/px}if(notional<5)return'übersprungen – kein freies Spielgeld';
-PP.open.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),ex:S.ex,sym:S.sym,tf:S.tf,style:S.style,dir,entry:px,stop:g.stop,target:g.target,qty,notional,margin:notional/PP.lev,t0:Date.now(),until:Date.now()+g.hz*IVMS[S.tf],score:g.score,reasons:g.reasons.slice(0,6),px});
+const p={id:newId(),ex:S.ex,sym:S.sym,tf:S.tf,style:S.style,dir,entry:px,stop:g.stop,target:g.target,qty,notional,margin:notional/PP.lev,lev:PP.lev,prec:precFor(px),t0:Date.now(),until:Date.now()+g.hz*IVMS[S.tf],score:g.score,reasons:g.reasons.slice(0,6),px};
+p.liq=liqOf(Object.assign({},p,{liq:undefined}));PP.open.push(p);ppSyncWatch();
 return(dir>0?'Long':'Short')+' eröffnet: '+usd(notional)+' Positionsgröße'}
-function ppClose(p,x,why){const fee=(p.notional+p.qty*x)*PP.fee/100,pnl=p.dir*(x-p.entry)*p.qty-fee,r=p.dir*(x-p.entry)/Math.abs(p.entry-p.stop);
-PP.bal+=pnl;PP.open=PP.open.filter(o=>o.id!==p.id);PP.hist.unshift(Object.assign({},p,{exit:x,t1:Date.now(),why,pnl,fee,r}));if(PP.hist.length>500)PP.hist.length=500;
-PP.peak=Math.max(PP.peak,PP.bal);PP.mdd=Math.max(PP.mdd,(PP.peak-PP.bal)/PP.peak*100);
-alarm((pnl>=0?'Gewinn: ':'Verlust: ')+coin(p.sym)+' '+(p.dir>0?'Long':'Short')+' geschlossen',why+' · '+usd(pnl)+' ('+rTxt(r)+') · Konto '+usd(PP.bal),pnl>=0)}
-function ppHit(p,hi,lo){if(p.dir>0?lo<=p.stop:hi>=p.stop){ppClose(p,p.stop,'Stop getroffen');return true}if(p.dir>0?hi>=p.target:lo<=p.target){ppClose(p,p.target,'Ziel erreicht');return true}return false}
+function ppClose(p,x,why){const fee=(p.notional+p.qty*x)*PP.fee/100,pnl=p.dir*(x-p.entry)*p.qty-fee,r=p.stop!=null?p.dir*(x-p.entry)/Math.abs(p.entry-p.stop):null;
+PP.bal+=pnl;PP.open=PP.open.filter(o=>o.id!==p.id);PP.hist.unshift(Object.assign({},p,{exit:x,t1:Date.now(),why,pnl,fee,r,roe:p.margin>0?pnl/p.margin*100:0}));if(PP.hist.length>500)PP.hist.length=500;
+PP.peak=Math.max(PP.peak,PP.bal);PP.mdd=Math.max(PP.mdd,(PP.peak-PP.bal)/PP.peak*100);ppSyncWatch();
+alarm((pnl>=0?'Gewinn: ':'Verlust: ')+coin(p.sym)+' '+(p.dir>0?'Long':'Short')+' geschlossen',why+' · '+usd(pnl)+(r!=null?' ('+rTxt(r)+')':'')+' · Konto '+usd(PP.bal),pnl>=0)}
+// Stop und Liquidation: was näher am Einstieg liegt, wird zuerst getroffen
+function ppHit(p,hi,lo){const risk=[[p.stop,'Stop getroffen'],[liqOf(p),'Liquidiert']].filter(a=>a[0]!=null&&a[0]>0).sort((a,b)=>Math.abs(a[0]-p.entry)-Math.abs(b[0]-p.entry));
+for(const [x,why] of risk)if(p.dir>0?lo<=x:hi>=x){ppClose(p,x,why);return true}
+if(p.target!=null&&(p.dir>0?hi>=p.target:lo<=p.target)){ppClose(p,p.target,'Ziel erreicht');return true}return false}
 function ppCheck(){if(!PP.open.length||!B.length)return false;let ch=false;const px=B[B.length-1].c;
 for(const p of PP.open.slice()){if(p.ex!==S.ex||p.sym!==S.sym)continue;p.px=px;let done=false;
 let k=B.length-1;while(k>0&&B[k-1].ms>=p.t0)k--;for(;k<B.length&&!done;k++)if(B[k].ms>=p.t0)done=ppHit(p,B[k].h,B[k].l);
-if(!done)done=ppHit(p,px,px);if(!done&&Date.now()>=p.until){ppClose(p,px,'Zeitlimit erreicht');done=true}ch=true}
+if(!done)done=ppHit(p,px,px);if(!done)p.chk=B[B.length-1].ms;if(!done&&p.until&&Date.now()>=p.until){ppClose(p,px,'Zeitlimit erreicht');done=true}ch=true}
 if(ch)ppSave();return ch}
-let ppLast=0;function ppLive(){if(!PP.open.length)return;const c=ppCheck();if(c&&Date.now()-ppLast>1500){ppLast=Date.now();ppRender()}}
+let ppLast=0;function ppLive(){const c=PP.open.length?ppCheck():false;if(Date.now()-ppLast>1000){ppLast=Date.now();if(c)ppRender();else tLight()}}
 function ppScan(){if(!B.length)return;ppCheck();if(!SU||!SU.sigs.length)return;
 const g=SU.sigs[SU.sigs.length-1],n=B.length,iv=IVMS[S.tf];if(g.i!==n-2)return;const bm=B[g.i].ms,age=Date.now()-(bm+iv);if(age>Math.max(iv,15e3)||age<-iv)return;
 const key=[S.ex,S.sym,S.tf,S.style,bm,g.dir].join('|');if(PP.seen.includes(key))return;PP.seen.push(key);if(PP.seen.length>300)PP.seen=PP.seen.slice(-300);
 const info=PP.on?ppOpen(g,B[n-1].c):'';
 alarm((g.dir>0?'LONG':'SHORT')+'-Setup '+coin(S.sym)+' '+S.tf+' · '+exS(S.ex),g.score+' Punkte · Entry '+fmt(g.entry)+' · Stop '+fmt(g.stop)+' · Ziel '+fmt(g.target)+(info?'\nPapiertrading: '+info:''),g.dir>0);
 ppSave();ppRender()}
+// Positionen der anderen Coins: alle 10 Sekunden 1-Minuten-Kerzen seit der letzten Prüfung holen (je Coin nur ein Abruf)
 let ppBusy=false;async function ppWatch(){if(ppBusy)return;const oth=PP.open.filter(p=>p.ex!==S.ex||p.sym!==S.sym);if(!oth.length)return;ppBusy=true;let ch=false;
-for(const p of oth){const ex=EX[p.ex];if(!ex)continue;try{const bars=await ex.hist(p.sym,'1m',Math.min(1000,Math.ceil((Date.now()-p.t0)/6e4)+2)),m0=Math.ceil(p.t0/6e4)*6e4;let done=false;
-for(const b of bars){if(b.ms<m0)continue;if(ppHit(p,b.h,b.l)){done=true;break}}const last=bars.length?bars[bars.length-1].c:null;
-if(!done&&last!=null){p.px=last;if(Date.now()>=p.until)ppClose(p,last,'Zeitlimit erreicht')}ch=true}catch(e){}}
+const G=new Map();for(const p of oth){const k=p.ex+'|'+p.sym;if(!G.has(k))G.set(k,[]);G.get(k).push(p)}
+const m0=p=>Math.max(Math.ceil(p.t0/6e4)*6e4,p.chk||0);
+for(const ps of G.values()){const ex=EX[ps[0].ex];if(!ex)continue;const from=Math.min(...ps.map(m0));
+try{const bars=await ex.hist(ps[0].sym,'1m',Math.min(1000,Math.ceil((Date.now()-from)/6e4)+2));if(!bars.length)continue;const last=bars[bars.length-1];
+for(const p of ps){if(!PP.open.includes(p))continue;const st=m0(p);let done=false;for(const b of bars){if(b.ms<st)continue;if(ppHit(p,b.h,b.l)){done=true;break}}
+if(!done)done=ppHit(p,last.c,last.c);if(!done){p.px=last.c;p.chk=last.ms;if(p.until&&Date.now()>=p.until)ppClose(p,last.c,'Zeitlimit erreicht')}ch=true}}catch(e){}}
 ppBusy=false;if(ch){ppSave();ppRender()}}
-setInterval(ppWatch,30000);
+setInterval(ppWatch,10000);
 function ppEq(){const H=PP.hist.slice().reverse();let b=PP.base;const pts=[b];for(const t of H){b+=t.pnl;pts.push(b)}if(pts.length<2)return'';
 const mn=Math.min(...pts),mx=Math.max(...pts),W=300,Hh=56,sp=mx-mn||1,xy=pts.map((v,i)=>(i/(pts.length-1)*W).toFixed(1)+','+(Hh-4-(v-mn)/sp*(Hh-8)).toFixed(1)).join(' '),y0=(Hh-4-(PP.base-mn)/sp*(Hh-8)).toFixed(1);
 return'<svg class="ppeq" viewBox="0 0 '+W+' '+Hh+'" preserveAspectRatio="none" aria-label="Verlauf des Kontostands"><line x1="0" x2="'+W+'" y1="'+y0+'" y2="'+y0+'" stroke="var(--line)" stroke-dasharray="3 3"/><polyline fill="none" stroke="'+(pts[pts.length-1]>=PP.base?'var(--up)':'var(--down)')+'" stroke-width="2" vector-effect="non-scaling-stroke" points="'+xy+'"/></svg>'}
 function ppRender(){if(!$('ppCard'))return;
 $('ppOn').textContent=PP.on?'Papiertrading an':'Papiertrading aus';$('ppOn').classList.toggle('on',PP.on);$('ppOn').setAttribute('aria-pressed',String(PP.on));
 $('ppAl').textContent=PP.alarm?'Alarm an':'Alarm aus';$('ppAl').classList.toggle('on',PP.alarm);$('ppAl').setAttribute('aria-pressed',String(PP.alarm));
-$('ppHint').textContent=PP.on?'Jedes neue Setup in diesem Chart ('+coin(S.sym)+' · '+S.tf+' · '+exS(S.ex)+') wird mit Spielgeld gehandelt. Offene Positionen anderer Coins prüft die App alle 30 Sekunden.':'Einschalten, dann handelt die App jedes neue Setup im offenen Chart automatisch mit Spielgeld – ohne echtes Geld und ohne Börsenkonto.';
-const H=PP.hist,w=H.filter(t=>t.pnl>0).length,unr=PP.open.reduce((s,p)=>s+p.dir*((p.px||p.entry)-p.entry)*p.qty,0),tot=PP.bal-PP.base,avgR=H.length?H.reduce((s,t)=>s+t.r,0)/H.length:0;
-$('ppKv').innerHTML='<dt>Kontostand</dt><dd><b>'+usd(PP.bal)+'</b></dd>'+(PP.open.length?'<dt>Inkl. offener Positionen</dt><dd>'+usd(PP.bal+unr)+'</dd>':'')+'<dt>Gewinn / Verlust</dt><dd class="'+(tot>=0?'up':'dn')+'">'+usd(tot)+' ('+ppPct(tot/PP.base*100)+')</dd><dt>Trades</dt><dd>'+H.length+(H.length?' · '+Math.round(w/H.length*100)+' % Gewinner':'')+'</dd><dt>Ø pro Trade</dt><dd>'+(H.length?rTxt(avgR):'–')+'</dd><dt>Größter Rückgang</dt><dd>'+(PP.mdd>=.05?'−'+PP.mdd.toFixed(1).replace('.',',')+' %':'–')+'</dd>';
+$('ppHint').textContent=(PP.on?'Jedes neue Setup in diesem Chart ('+coin(S.sym)+' · '+S.tf+' · '+exS(S.ex)+') wird automatisch mit Spielgeld gehandelt.':'Einschalten, dann handelt die App jedes neue Setup im offenen Chart automatisch mit Spielgeld – ohne echtes Geld und ohne Börsenkonto.')+' Eigene Trades eröffnest du unter dem Chart mit Long oder Short; dort stehen auch alle offenen Positionen.';
+const H=PP.hist,w=H.filter(t=>t.pnl>0).length,unr=PP.open.reduce((s,p)=>s+uPnl(p),0),tot=PP.bal-PP.base,HR=H.filter(t=>t.r!=null),avgR=HR.length?HR.reduce((s,t)=>s+t.r,0)/HR.length:0;
+$('ppKv').innerHTML='<dt>Kontostand</dt><dd><b>'+usd(PP.bal)+'</b></dd>'+(PP.open.length?'<dt>Offene Positionen</dt><dd>'+PP.open.length+'</dd><dt>Inkl. offener Positionen</dt><dd>'+usd(PP.bal+unr)+'</dd>':'')+'<dt>Gewinn / Verlust</dt><dd class="'+(tot>=0?'up':'dn')+'">'+usd(tot)+' ('+ppPct(tot/PP.base*100)+')</dd><dt>Trades</dt><dd>'+H.length+(H.length?' · '+Math.round(w/H.length*100)+' % Gewinner':'')+'</dd><dt>Ø pro Trade</dt><dd>'+(HR.length?rTxt(avgR):'–')+'</dd><dt>Größter Rückgang</dt><dd>'+(PP.mdd>=.05?'−'+PP.mdd.toFixed(1).replace('.',',')+' %':'–')+'</dd>';
 $('ppEqW').innerHTML=ppEq();
-$('ppOpenL').innerHTML=PP.open.length?'<h3>Offen</h3>'+PP.open.map(p=>{const x=p.px||p.entry,u=p.dir*(x-p.entry)*p.qty,r=p.dir*(x-p.entry)/Math.abs(p.entry-p.stop);
-return'<div class="pprow"><div><b class="'+(p.dir>0?'up':'dn')+'">'+(p.dir>0?'Long':'Short')+'</b> <b>'+esc(coin(p.sym))+'</b> <small>'+esc(p.tf+' · '+exS(p.ex))+'</small><br><small>Entry '+fmt(p.entry)+' · Stop '+fmt(p.stop)+' · Ziel '+fmt(p.target)+'<br>seit '+esc(dt(p.t0))+' · '+usd(p.notional)+'</small></div><div class="ppr"><b class="'+(u>=0?'up':'dn')+'">'+usd(u)+'</b><small>'+rTxt(r)+'</small><button class="btn" type="button" data-ppclose="'+p.id+'">Schließen</button></div></div>'}).join(''):'';
-$('ppHist').innerHTML=H.length?H.slice(0,30).map(t=>'<div class="pprow"><div><b class="'+(t.dir>0?'up':'dn')+'">'+(t.dir>0?'Long':'Short')+'</b> <b>'+esc(coin(t.sym))+'</b> <small>'+esc(t.tf+' · '+exS(t.ex))+'</small><br><small>'+esc(dt(t.t1))+' · '+esc(t.why)+'<br>'+fmt(t.entry)+' → '+fmt(t.exit)+'</small></div><div class="ppr"><b class="'+(t.pnl>=0?'up':'dn')+'">'+usd(t.pnl)+'</b><small>'+rTxt(t.r)+'</small></div></div>').join(''):'<p class="empty">Noch keine abgeschlossenen Trades.</p>';
-$('ppStart').value=PP.start;$('ppRisk').value=PP.risk;$('ppLev').value=PP.lev;$('ppFee').value=PP.fee;$('ppWatch').checked=!!PP.watch;$('ppWatchL').hidden=!APP;$('ppBat').hidden=!(APP&&APP.battery)}
+$('ppStart').value=PP.start;$('ppRisk').value=PP.risk;$('ppLev').value=PP.lev;$('ppFee').value=PP.fee;$('ppWatch').checked=!!PP.watch;$('ppWatchL').hidden=!APP;$('ppBat').hidden=!(APP&&APP.battery);
+tRender()}
+// ---------- Trades: Börsen-Ansicht unter dem Chart ----------
+let tTab='pos',tSig='',tMsgT=0;
+function tMsg(t,cls){$('tInfo').textContent=t;$('tInfo').className=cls||'';tMsgT=Date.now()+5000}
+function tInfo(){if(Date.now()<tMsgT)return;const el=$('tInfo');el.className='';
+if(!B.length){el.textContent='Sobald der Chart geladen ist, eröffnest du hier Trades zum aktuellen Kurs.';return}
+const mar=parseFloat(String($('tMar').value).replace(',','.'))||0,lev=Math.round(+$('tLev').value)||1;
+el.textContent='Order zum aktuellen Kurs '+fmt(B[B.length-1].c)+' · '+coin(S.sym)+' · '+exS(S.ex)+' · Positionsgröße '+usd(mar*lev)}
+function tParse(v,px,dir,kind){v=String(v||'').trim().replace(/\s/g,'').replace(',','.');if(!v)return null;const pct=/%$/.test(v),n=parseFloat(v);if(!isFinite(n)||n<=0)return NaN;if(!pct)return n;return px*(1+(kind==='tp'?dir:-dir)*n/100)}
+function tOpen(dir){if(!B.length)return tMsg('Der Chart ist noch nicht geladen.','err');
+const px=B[B.length-1].c,mar=parseFloat(String($('tMar').value).replace(',','.')),lev=Math.round(parseFloat($('tLev').value));
+if(!(mar>0))return tMsg('Bitte einen Einsatz eingeben.','err');if(!(lev>=1&&lev<=125))return tMsg('Hebel bitte zwischen 1 und 125.','err');
+const free=ppFree();if(mar>free+1e-9)return tMsg('Nicht genug freies Spielgeld – frei sind '+usd(free)+'.','err');
+const tp=tParse($('tTp').value,px,dir,'tp'),sl=tParse($('tSl').value,px,dir,'sl');
+if(Number.isNaN(tp)||Number.isNaN(sl))return tMsg('TP / SL: einen Preis (z. B. '+fmt(px)+') oder Prozent (z. B. 2 %) eingeben – oder leer lassen.','err');
+if(tp!=null&&(dir>0?tp<=px:tp>=px))return tMsg('Take-Profit muss bei '+(dir>0?'Long über':'Short unter')+' dem Kurs '+fmt(px)+' liegen.','err');
+if(sl!=null&&(dir>0?sl>=px:sl<=px))return tMsg('Stop-Loss muss bei '+(dir>0?'Long unter':'Short über')+' dem Kurs '+fmt(px)+' liegen.','err');
+const notional=mar*lev;if(notional<5)return tMsg('Positionsgröße zu klein (mindestens 5 $).','err');
+const p={id:newId(),man:true,ex:S.ex,sym:S.sym,tf:S.tf,dir,entry:px,stop:sl,target:tp,qty:notional/px,notional,margin:mar,lev,prec:prec,t0:Date.now(),until:null,px};
+p.liq=liqOf(Object.assign({},p,{liq:undefined}));
+const L=p.liq;if(L&&sl!=null&&(dir>0?sl<L:sl>L))tMsg((dir>0?'Long':'Short')+' eröffnet – Achtung: die Liquidation ('+fmt(L)+') kommt vor deinem Stop.','err');
+else tMsg((dir>0?'Long ':'Short ')+coin(S.sym)+' '+lev+'x eröffnet zu '+fmt(px)+' · Positionsgröße '+usd(notional),'ok');
+PP.open.push(p);PP.tm=mar;PP.tl=lev;$('tTp').value='';$('tSl').value='';ppSave();ppSyncWatch();tab('pos');recompute();ppRender()}
+function tCard(p){const pr=prOf(p),L=liqOf(p),cur=p.ex===S.ex&&p.sym===S.sym,c=coin(p.sym);
+return'<div class="tpos'+(cur?' cur':'')+'" data-open="'+p.id+'" role="button" tabindex="0" aria-label="Chart von '+esc(c)+' öffnen">'+
+'<div class="trow1"><div><span class="tc">'+esc(c)+'</span><span class="tbadge '+(p.dir>0?'L':'S')+'">'+(p.dir>0?'Long':'Short')+' '+Math.round(levOf(p))+'x</span><small>'+esc(exS(p.ex))+' · '+(p.man?'eigener Trade':'Setup '+esc(p.tf))+(cur?' · im Chart':'')+'</small></div><button class="btn" type="button" data-close="'+p.id+'">Schließen</button></div>'+
+'<div class="tpnl"><div><small>PnL</small><b data-f="pnl"></b></div><div><small>ROE</small><b data-f="roe"></b></div></div>'+
+'<div class="tgrid"><div><small>Größe</small><span>'+usd(p.notional)+'</span></div><div><small>Einstieg</small><span>'+fmtN(p.entry,pr)+'</span></div><div><small>Aktuell</small><span data-f="px"></span></div><div><small>Liq.</small><span>'+(L>0?fmtN(L,pr):'–')+'</span></div>'+
+'<div><small>Einsatz</small><span>'+usd(p.margin)+'</span></div><div><small>TP</small><span class="up">'+(p.target!=null?fmtN(p.target,pr):'–')+'</span></div><div><small>SL</small><span class="dn">'+(p.stop!=null?fmtN(p.stop,pr):'–')+'</span></div><div><small>Seit</small><span>'+esc(dt(p.t0))+'</span></div></div></div>'}
+function tHistRow(t,i){const pr=prOf(t);return'<div class="throw" data-h="'+i+'" role="button" tabindex="0"><div><b class="'+(t.dir>0?'up':'dn')+'">'+(t.dir>0?'Long':'Short')+' '+Math.round(levOf(t))+'x</b> <b>'+esc(coin(t.sym))+'</b> <small>'+esc(exS(t.ex))+'</small><br><small>'+esc(dt(t.t1))+' · '+esc(t.why)+'<br>'+fmtN(t.entry,pr)+' → '+fmtN(t.exit,pr)+'</small></div><div class="ppr"><b class="'+(t.pnl>=0?'up':'dn')+'">'+pnlTxt(t.pnl)+'</b><small>'+(t.roe!=null?ppPct(t.roe):t.r!=null?rTxt(t.r):'')+'</small></div></div>'}
+// nur Zahlen aktualisieren, damit Antippen nicht durch ständiges Neuzeichnen verloren geht
+function tLight(){const unr=PP.open.reduce((s,p)=>s+uPnl(p),0);
+$('tAcc').innerHTML='Konto <b>'+usd(PP.bal+unr)+'</b>'+(PP.open.length?' · offen <b class="'+(unr>=0?'up':'dn')+'">'+pnlTxt(unr)+'</b>':'')+'<br>frei '+usd(ppFree());
+for(const el of $('tList').querySelectorAll('[data-open]')){const p=PP.open.find(o=>o.id===el.dataset.open);if(!p)continue;const u=uPnl(p),roe=p.margin>0?u/p.margin*100:0,f=k=>el.querySelector('[data-f="'+k+'"]');
+f('pnl').textContent=pnlTxt(u);f('pnl').className=u>=0?'up':'dn';f('roe').textContent=ppPct(roe);f('roe').className=roe>=0?'up':'dn';f('px').textContent=fmtN(p.px||p.entry,prOf(p))}
+tInfo()}
+function tRender(){if(!$('trades'))return;
+$('ttPos').textContent='Positionen ('+PP.open.length+')';$('ttHist').textContent='Verlauf ('+PP.hist.length+')';
+const sig=[tTab,S.ex,S.sym,PP.open.map(p=>p.id).join(','),PP.hist.length].join('|');
+if(sig!==tSig){tSig=sig;
+$('tList').innerHTML=PP.open.length?PP.open.slice().reverse().map(tCard).join(''):'<p class="empty">Keine offenen Positionen. Mit Long oder Short eröffnest du einen Trade zum aktuellen Kurs – beliebig viele, auch auf verschiedenen Coins und Börsen. Tippe eine Position an, um ihren Chart zu öffnen.</p>';
+$('tHistW').innerHTML=PP.hist.length?PP.hist.slice(0,50).map(tHistRow).join(''):'<p class="empty">Noch keine abgeschlossenen Trades.</p>'}
+tLight()}
+function tab(t){tTab=t;$('tPosW').hidden=t!=='pos';$('tHistW').hidden=t!=='hist';$('ttPos').classList.toggle('on',t==='pos');$('ttHist').classList.toggle('on',t==='hist');tRender()}
+function tGo(ex,sym){if(ex===S.ex&&sym===S.sym){window.scrollTo({top:0,behavior:'smooth'});return}go(ex,sym);window.scrollTo({top:0,behavior:'smooth'})}
+function tInit(){
+$('tMar').value=PP.tm||50;$('tLev').value=PP.tl||PP.lev||10;
+for(const id of ['tMar','tLev'])$(id).addEventListener('input',()=>{tMsgT=0;tInfo()});
+$('ticket').addEventListener('submit',e=>e.preventDefault());
+$('ticket').addEventListener('click',e=>{const b=e.target.closest('[data-dir]');if(b)tOpen(+b.dataset.dir)});
+$('ttPos').addEventListener('click',()=>tab('pos'));$('ttHist').addEventListener('click',()=>tab('hist'));
+const act=e=>{const c=e.target.closest('[data-close]');if(c){const p=PP.open.find(o=>o.id===c.dataset.close);if(p){ppClose(p,p.px||p.entry,'Von Hand geschlossen');ppSave();recompute();ppRender()}return}
+const o=e.target.closest('[data-open]');if(o){const p=PP.open.find(x=>x.id===o.dataset.open);if(p)tGo(p.ex,p.sym);return}
+const h=e.target.closest('[data-h]');if(h){const t=PP.hist[+h.dataset.h];if(t)tGo(t.ex,t.sym)}};
+$('tList').addEventListener('click',act);$('tHistW').addEventListener('click',act);
+for(const id of ['tList','tHistW'])$(id).addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-open],[data-h]')){e.preventDefault();act(e)}});
+tab('pos')}
 function ppInit(){
 $('ppOn').addEventListener('click',()=>{PP.on=!PP.on;ppSave();ppSyncWatch();ppRender()});
 $('ppAl').addEventListener('click',()=>{PP.alarm=!PP.alarm;if(PP.alarm){beep(true);try{if(APP&&APP.perm)APP.perm();else if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}ppSave();ppSyncWatch();ppRender()});
 $('ppTest').addEventListener('click',()=>{const a=PP.alarm;PP.alarm=true;alarm('Test-Alarm '+coin(S.sym),'So meldet sich die App, wenn ein Setup kommt.',true);PP.alarm=a});
-$('ppOpenL').addEventListener('click',e=>{const b=e.target.closest('[data-ppclose]');if(!b)return;const p=PP.open.find(o=>o.id===b.dataset.ppclose);if(p){ppClose(p,p.px||p.entry,'Von Hand geschlossen');ppSave();ppRender()}});
 const num=(id,k,lo,hi)=>$(id).addEventListener('change',()=>{const v=parseFloat(String($(id).value).replace(',','.'));if(isFinite(v)){PP[k]=Math.max(lo,Math.min(hi,v));ppSave()}ppRender()});
 num('ppRisk','risk',.1,10);num('ppLev','lev',1,100);num('ppFee','fee',0,1);num('ppStart','start',10,1e7);$('ppStart').addEventListener('change',()=>{if(!PP.hist.length&&!PP.open.length){PP.bal=PP.base=PP.peak=PP.start;ppSave();ppRender()}});
 $('ppWatch').addEventListener('change',()=>{PP.watch=$('ppWatch').checked;ppSave();ppSyncWatch()});
 $('ppBat').addEventListener('click',()=>{try{APP.battery()}catch(e){}});
 let armed=0;$('ppReset').addEventListener('click',()=>{if(Date.now()-armed>4000){armed=Date.now();$('ppReset').textContent='Wirklich zurücksetzen? Nochmal tippen';setTimeout(()=>{$('ppReset').textContent='Konto zurücksetzen'},4000);return}
-Object.assign(PP,{bal:PP.start,base:PP.start,peak:PP.start,mdd:0,open:[],hist:[]});armed=0;$('ppReset').textContent='Konto zurücksetzen';ppSave();ppRender()});
-ppSyncWatch();ppRender()}
+Object.assign(PP,{bal:PP.start,base:PP.start,peak:PP.start,mdd:0,open:[],hist:[]});armed=0;$('ppReset').textContent='Konto zurücksetzen';ppSave();recompute();ppRender()});
+tInit();ppSyncWatch();ppRender()}
 ppInit();
 
 

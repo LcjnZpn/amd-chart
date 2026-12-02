@@ -61,6 +61,16 @@ Die App holt Kurse von 18 Märkten: **Binance, Bybit, OKX, Bitget, Gate, MEXC, K
 - **5s- und 10s-Chart:** Binance Spot lädt rund 1½ Stunden Verlauf. Bei den anderen Börsen baut die App die Kerzen aus den letzten Trades – der Verlauf ist anfangs kurz und wächst, solange der Chart offen ist. Bitunix bietet keine Sekunden-Daten.
 - Viele Börsen (u. a. KuCoin, MEXC, Gate, HTX, Kraken) sperren den Abruf aus einer normalen Webseite. **In der Android-App** holt die App die Daten selbst ab, dort gehen alle Börsen. In der Web-App bzw. im Browser zeigt der Chart dann „Keine Verbindung … in der Android-App klappt es“.
 
+## Eigene Trades (Spielgeld) – Ansicht wie auf einer Börse
+
+Direkt unter dem Chart:
+
+- **Long / Short:** Einsatz ($) und Hebel eingeben, optional Take-Profit und Stop-Loss – als Preis (z. B. `0,98`) oder in Prozent vom Einstieg (z. B. `2 %`). Die Order läuft zum aktuellen Kurs des offenen Charts.
+- **Beliebig viele Trades gleichzeitig**, auch mehrere auf demselben Coin und auf verschiedenen Börsen.
+- **Positionen:** Jede Karte zeigt PnL, ROE, Größe, Einstieg, aktuellen Kurs, Liquidationspreis, TP und SL. **Antippen öffnet den Chart** des Trades. Die Position im offenen Chart ist grün umrandet; Einstieg, TP, SL und Liquidation sind dort als Linien eingezeichnet.
+- **Verlauf:** abgeschlossene Trades; Antippen öffnet ebenfalls den Chart.
+- Trades auf anderen Coins prüft die App alle 10 Sekunden (TP, SL, Liquidation).
+
 ## Papiertrading und Alarm
 
 Im Reiter **Signale** unter dem Setup-Scanner:
