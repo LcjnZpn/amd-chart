@@ -55,7 +55,8 @@ button,input,select{font:inherit;color:inherit}
 @media(prefers-reduced-motion:reduce){.dot.live{animation:none}}
 .layout{display:grid;grid-template-columns:minmax(0,1fr)}
 @media(min-width:980px){.layout{grid-template-columns:minmax(0,1fr) 360px}.side{border-left:1px solid var(--line);max-height:calc(100vh - 70px);overflow-y:auto}}
-.chartwrap{position:relative;height:max(380px,62vh);background:var(--bg);touch-action:pan-y}
+.chartwrap{position:relative;height:max(380px,62vh);background:var(--bg);touch-action:none}
+#recenter{position:absolute;left:10px;bottom:40px;z-index:6;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:17px;background:var(--panel);color:var(--ink);font-size:13px;font-weight:500;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 #chart{position:absolute;inset:0;z-index:1}
 #hm{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .tools select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 10px;font-size:15px;color:var(--ink)}
@@ -177,10 +178,10 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 <nav class="favs" id="favs" aria-label="Favoriten"></nav>
 <div class="layout">
 <main>
-<section class="chartwrap"><canvas id="hm"></canvas><div id="chart"></div><canvas id="ov"></canvas><div id="pzone" aria-hidden="true"></div><div class="tip" id="tip" hidden></div><div class="hint" id="hint" hidden>Tippe auf die Kerze, an der das Volumenprofil beginnen soll</div><div class="msg" id="msg">Lade Kurse …</div></section>
+<section class="chartwrap"><canvas id="hm"></canvas><div id="chart"></div><canvas id="ov"></canvas><div id="pzone" aria-hidden="true"></div><button type="button" id="recenter" hidden>↕ Zum Kurs</button><div class="tip" id="tip" hidden></div><div class="hint" id="hint" hidden>Tippe auf die Kerze, an der das Volumenprofil beginnen soll</div><div class="msg" id="msg">Lade Kurse …</div></section>
 <section class="tools">
 <button class="btn" id="vpBtn">Volumenprofil verankern</button>
-<select id="hmSel" aria-label="Heatmap"><option value="off">Heatmap aus</option><option value="liq">Liquidations-Heatmap</option><option value="book">Bookmap: Orderbuch + Bubbles</option></select>
+<select id="hmSel" aria-label="Heatmap"><option value="off">Heatmap aus</option><option value="liq">Liquidations-Heatmap</option><option value="book">Bookmap: Orderbuch + Bubbles</option></select><select id="hmR" aria-label="Zeitraum der Liquidations-Heatmap" hidden><option value="12h">12H</option><option value="1d">1D</option><option value="3d">3D</option><option value="1w">1W</option><option value="1m">1M</option></select>
 <button class="btn" id="resetBtn">Ansicht zurücksetzen</button>
 <span class="sep"></span>
 <button class="btn" id="tAmd" aria-pressed="true">AMD</button>
@@ -255,7 +256,7 @@ const TFS=[['5s','5s'],['10s','10s'],['1m','1m'],['5m','5m'],['15m','15m'],['1h'
 const DEPTH={'5s':1200,'10s':700,'1m':3000,'5m':2000,'15m':1500,'1h':1000,'4h':1000,'1d':1000};
 const POPULAR=['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT','BNBUSDT','DOGEUSDT','ADAUSDT','ONDOUSDT','LINKUSDT','AVAXUSDT','SUIUSDT','PEPEUSDT','TRXUSDT','DOTUSDT','LTCUSDT','NEARUSDT','APTUSDT','ARBUSDT','OPUSDT','INJUSDT','TIAUSDT','SEIUSDT','RENDERUSDT','FETUSDT','WIFUSDT','HBARUSDT','AAVEUSDT','UNIUSDT','TONUSDT','SHIBUSDT'];
 const PRESETS={classic:{n:'Klassisch: Asia 01–09 → London/NY 09–22 (Berlin)',acc:'01:00-09:00',tr:'09:00-22:00',tz:'Europe/Berlin'},ny:{n:'NY-Open: Pre-Market 08:00–09:30 → NY 09:30–16:00 (New York)',acc:'08:00-09:30',tr:'09:30-16:00',tz:'America/New_York'},own:{n:'Eigene Zeiten'}};
-const DEF={ex:'binance',sym:'ONDOUSDT',tf:'5m',preset:'classic',accS:'01:00',accE:'09:00',trS:'09:00',trE:'22:00',tz:'Europe/Berlin',piv:2,ret:true,rows:40,va:70,amd:true,poc:true,vp:true,anchors:{},vwaps:{},hm:'off',col:{},ak:{},setup:true,suMin:5,style:'day',eng:true,vr:{}};
+const DEF={ex:'binance',sym:'ONDOUSDT',tf:'5m',preset:'classic',accS:'01:00',accE:'09:00',trS:'09:00',trE:'22:00',tz:'Europe/Berlin',piv:2,ret:true,rows:40,va:70,amd:true,poc:true,vp:true,anchors:{},vwaps:{},hm:'off',hmR:'1d',col:{},ak:{},setup:true,suMin:5,style:'day',eng:true,vr:{}};
 let S=Object.assign({},DEF);
 try{Object.assign(S,JSON.parse(localStorage.getItem('amdKryptoChart')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('amdKryptoChart',JSON.stringify(S))}catch(e){}};
@@ -332,7 +333,7 @@ let vws=[],chart,cs,vs,priceLines=[],B=[],amd=null,pocs=null,vps=[],prec=2,ver=0
 const fmt=x=>x==null||!isFinite(x)?'–':(+x).toLocaleString('de-DE',{minimumFractionDigits:prec,maximumFractionDigits:prec});
 function makeChart(){
 const LC=window.LightweightCharts;if(!LC){$('msg').textContent='Die Chart-Bibliothek konnte nicht geladen werden. Bitte Internetverbindung prüfen und neu laden.';return false}
-chart=LC.createChart($('chart'),{autoSize:true,layout:{background:{type:'solid',color:'rgba(0,0,0,0)'},textColor:C.ink,fontFamily:'Inter,system-ui,sans-serif'},grid:{vertLines:{color:C.grid},horzLines:{color:C.grid}},rightPriceScale:{borderColor:C.grid,minimumWidth:matchMedia('(max-width:600px)').matches?74:96},timeScale:{borderColor:C.grid,timeVisible:true,secondsVisible:false,rightOffset:8,tickMarkFormatter:(t,type)=>{const d=new Date(t*1000);return type<2?d.toLocaleDateString('de-DE',{month:'short',year:type===0?'numeric':undefined}):type===2?d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):d.toLocaleTimeString('de-DE',type===4?{hour:'2-digit',minute:'2-digit',second:'2-digit'}:{hour:'2-digit',minute:'2-digit'})}},localization:{locale:'de-DE',timeFormatter:t=>new Date(t*1000).toLocaleString('de-DE',Object.assign({weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'},isSec(S.tf)?{second:'2-digit'}:{}))},crosshair:{mode:0},handleScale:{axisPressedMouseMove:{time:true,price:true},axisDoubleClickReset:{time:true,price:true},mouseWheel:true,pinch:true},handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false}});
+chart=LC.createChart($('chart'),{autoSize:true,layout:{background:{type:'solid',color:'rgba(0,0,0,0)'},textColor:C.ink,fontFamily:'Inter,system-ui,sans-serif'},grid:{vertLines:{color:C.grid},horzLines:{color:C.grid}},rightPriceScale:{borderColor:C.grid,minimumWidth:matchMedia('(max-width:600px)').matches?74:96},timeScale:{borderColor:C.grid,timeVisible:true,secondsVisible:false,rightOffset:8,tickMarkFormatter:(t,type)=>{const d=new Date(t*1000);return type<2?d.toLocaleDateString('de-DE',{month:'short',year:type===0?'numeric':undefined}):type===2?d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):d.toLocaleTimeString('de-DE',type===4?{hour:'2-digit',minute:'2-digit',second:'2-digit'}:{hour:'2-digit',minute:'2-digit'})}},localization:{locale:'de-DE',timeFormatter:t=>new Date(t*1000).toLocaleString('de-DE',Object.assign({weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'},isSec(S.tf)?{second:'2-digit'}:{}))},crosshair:{mode:0},handleScale:{axisPressedMouseMove:{time:true,price:true},axisDoubleClickReset:{time:true,price:true},mouseWheel:true,pinch:true},handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:true}});
 cs=chart.addCandlestickSeries({upColor:C.up,downColor:C.down,borderVisible:false,wickUpColor:C.up,wickDownColor:C.down,autoscaleInfoProvider:o=>scaleProv(o)});
 vs=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'vol',lastValueVisible:false,priceLineVisible:false});
 chart.priceScale('vol').applyOptions({scaleMargins:{top:.84,bottom:0}});
@@ -589,10 +590,11 @@ let vz=1;
 function syncPriceLines(want){const keep=[];
 for(const w0 of want){const {key,...w}=w0,id=key||w.title,ix=priceLines.findIndex(x=>x.t===id);if(ix>=0){const x=priceLines.splice(ix,1)[0],o=x.o;if(o.price!==w.price||o.color!==w.color||o.lineStyle!==w.lineStyle||o.lineVisible!==w.lineVisible||o.title!==w.title)x.pl.applyOptions(w);x.o=w;keep.push(x)}else keep.push({t:id,o:w,pl:cs.createPriceLine(w)})}
 for(const x of priceLines)cs.removePriceLine(x.pl);priceLines=keep}
-function resetView(){if(!B.length)return;vz=1;stR=null;zc=null;chart.priceScale('right').applyOptions({autoScale:true});const vis=Math.min(B.length,S.tf==='1m'||isSec(S.tf)?240:160);chart.timeScale().setVisibleLogicalRange({from:B.length-vis,to:B.length+6})}
+function resetView(){if(!B.length)return;vz=1;stR=null;zc=null;yPin=false;$('recenter').hidden=true;chart.priceScale('right').applyOptions({autoScale:true});const vis=Math.min(B.length,S.tf==='1m'||isSec(S.tf)?240:160);chart.timeScale().setVisibleLogicalRange({from:B.length-vis,to:B.length+6})}
 function zoomY(f){vz=Math.max(.15,Math.min(6,vz*f));stR=null;if(B.length&&zc===null)zc=B[B.length-1].c;chart.priceScale('right').applyOptions({autoScale:true});cs.applyOptions({autoscaleInfoProvider:scaleProv})}
-let stR=null,zc=null;
-function scaleProv(orig){const r=orig();if(!r||!r.priceRange)return r;let a=r.priceRange.minValue,b=r.priceRange.maxValue,m=(a+b)/2;const h=(b-a)/2*vz;
+let stR=null,zc=null,yPin=false,yH=0,yV=1;
+function scaleProv(orig){const r=orig();if(!r||!r.priceRange)return r;
+if(yPin){const h=yH*vz/yV,a=zc-h,b=zc+h;stR={a,b};return{priceRange:{minValue:a,maxValue:b},margins:r.margins}}let a=r.priceRange.minValue,b=r.priceRange.maxValue,m=(a+b)/2;const h=(b-a)/2*vz;
 if(vz!==1&&B.length){const lc=B[B.length-1].c;if(zc===null)zc=lc;if(lc<zc-h*.85||lc>zc+h*.85){zc=lc;stR=null}m=zc}a=m-h;b=m+h;
 if(stR){const sp=stR.b-stR.a;if(a>=stR.a&&b<=stR.b&&(b-a)>=sp*.75){a=stR.a;b=stR.b}else{const pad=(b-a)*.04;if(a<stR.a||(b-a)<sp*.75)a-=pad;if(b>stR.b||(b-a)<sp*.75)b+=pad}}
 stR={a,b};return{priceRange:{minValue:a,maxValue:b},margins:r.margins}}
@@ -707,21 +709,23 @@ const id=loadId;if(S.hm==='off'){setHeatInfo('');return}setHeatInfo('Lade Daten 
 if(S.hm==='liq'){const sym=await resolveBn(true);if(id!==loadId||S.hm!=='liq')return;if(!sym){setHeatInfo('Für '+baseOf(S.sym)+' gibt es keine Binance-Futures. Ohne Futures gibt es keine Liquidationen.');return}heatStop=startLiq(sym)}
 else{let sym=await resolveBn(true),fut=true;if(!sym){sym=await resolveBn(false);fut=false}if(id!==loadId||S.hm!=='book')return;if(!sym){setHeatInfo('Kein Binance-Orderbuch für '+baseOf(S.sym)+' gefunden.');return}heatStop=startBook(sym,fut)}}
 // --- Liquidationen: Modell aus dem Open Interest + echte Liquidationen live ---
-function startLiq(sym){let stop=false,ws=null,t=null;const per={'1m':'5m','5m':'5m','15m':'15m','1h':'1h','4h':'4h','1d':'1d'}[S.tf]||'5m';
-const pull=async()=>{try{const d=await getJSON('https://fapi.binance.com/futures/data/openInterestHist?symbol='+sym+'&period='+per+'&limit=500');if(stop)return;buildLiq(d);
-setHeatInfo('Geschätzte Liquidationszonen aus dem Open Interest von Binance Futures ('+sym+'). Wo neue Positionen eröffnet wurden, liegen bei 10x, 25x, 50x und 100x Hebel die Liquidationspreise. Helle Bänder = viele mögliche Liquidationen, sie verschwinden, sobald der Kurs sie erreicht. Kreise = echte Liquidationen seit dem Öffnen der Seite (rot = Longs, grün = Shorts).')}
+const HMR={'12h':['5m',144,'12 Stunden'],'1d':['5m',288,'1 Tag'],'3d':['15m',288,'3 Tage'],'1w':['30m',336,'1 Woche'],'1m':['2h',360,'1 Monat']};
+function startLiq(sym){let stop=false,ws=null,t=null;const [per,n,lab]=HMR[S.hmR]||HMR['1d'];
+const pull=async()=>{try{const [d,k]=await Promise.all([getJSON('https://fapi.binance.com/futures/data/openInterestHist?symbol='+sym+'&period='+per+'&limit='+n),getJSON('https://fapi.binance.com/fapi/v1/klines?symbol='+sym+'&interval='+per+'&limit='+(n+2)).catch(()=>[])]);if(stop)return;buildLiq(d,k);
+setHeatInfo('Zeitraum: '+lab+'. Geschätzte Liquidationszonen aus dem Open Interest von Binance Futures ('+sym+'). Wo neue Positionen eröffnet wurden, liegen bei 10x, 25x, 50x und 100x Hebel die Liquidationspreise. Helle Bänder = viele mögliche Liquidationen, sie verschwinden, sobald der Kurs sie erreicht. Kreise = echte Liquidationen seit dem Öffnen der Seite (rot = Longs, grün = Shorts).')}
 catch(e){if(!stop)setHeatInfo('Open-Interest-Daten nicht abrufbar: '+e.message)}if(!stop)t=setTimeout(pull,300000)};pull();
 const open=()=>{if(stop)return;try{ws=new WebSocket('wss://fstream.binance.com/market/ws/'+sym.toLowerCase()+'@forceOrder')}catch(e){return}
 ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}const o=m&&m.o;if(!o)return;const p=+(o.ap||o.p),q=+(o.z||o.q);if(!(p>0))return;LIQ.ev.push({ms:+o.T||Date.now(),p,q,usd:p*q,buy:o.S==='BUY'});if(LIQ.ev.length>3000)LIQ.ev.shift();ver++};
 ws.onclose=()=>{if(!stop)setTimeout(open,5000)}};open();
 return()=>{stop=true;clearTimeout(t);if(ws){ws.onclose=null;try{ws.close()}catch(e){}}}}
-function buildLiq(d){d=d.map(x=>({ms:+x.timestamp,oi:+x.sumOpenInterest,val:+x.sumOpenInterestValue})).filter(x=>x.oi>0).sort((a,b)=>a.ms-b.ms);const L=[];
+function buildLiq(d,kl){kl=(kl||[]).map(x=>({ms:+x[0],h:+x[2],l:+x[3]}));d=d.map(x=>({ms:+x.timestamp,oi:+x.sumOpenInterest,val:+x.sumOpenInterestValue})).filter(x=>x.oi>0).sort((a,b)=>a.ms-b.ms);const L=[];
 for(let i=1;i<d.length;i++){const a=d[i-1],b=d[i],p=b.val/b.oi,dOI=b.oi-a.oi;
 if(dOI>0){const usd=dOI*p/2;for(const [lv,w] of LEV){L.push({ms:b.ms,p:p*(1-1/lv+.004),usd:usd*w,long:true,end:null});L.push({ms:b.ms,p:p*(1+1/lv-.004),usd:usd*w,long:false,end:null})}}
 else if(dOI<0){const f=b.oi/a.oi;for(const l of L)l.usd*=f}}
+for(const l of L){l.end0=null;for(const b of kl){if(b.ms<=l.ms)continue;if(l.long?b.l<=l.p:b.h>=l.p){l.end0=b.ms;break}}}
 LIQ.levels=L;markLiq(true);hmVer++}
 function markLiq(full){if(!LIQ.levels.length||!B.length)return;
-if(full){for(const l of LIQ.levels){l.end=null;for(let i=lb(l.ms);i<B.length;i++){if(l.long?B[i].l<=l.p:B[i].h>=l.p){l.end=B[i].ms;break}}}}
+if(full){for(const l of LIQ.levels){l.end=l.end0!=null&&l.end0<B[0].ms?l.end0:null;if(l.end!==null)continue;for(let i=lb(l.ms);i<B.length;i++){if(l.long?B[i].l<=l.p:B[i].h>=l.p){l.end=B[i].ms;break}}}}
 else{const b=B[B.length-1];for(const l of LIQ.levels)if(l.end===null&&l.ms<=b.ms+IVMS[S.tf]&&(l.long?b.l<=l.p:b.h>=l.p))l.end=b.ms}}
 // --- Bookmap: Orderbuch-Heatmap + Trade-Bubbles (Binance) ---
 function startBook(sym,fut){let stop=false,ws=null,snapT=null;const ls=sym.toLowerCase(),R=fut?'https://fapi.binance.com/fapi/v1/':'https://data-api.binance.vision/api/v3/',
@@ -972,6 +976,19 @@ const end=()=>{if(py!==null&&!moved){const now=Date.now();if(now-lastTap<350){re
 pz.addEventListener('pointerup',end);pz.addEventListener('pointercancel',()=>{py=null});
 pz.addEventListener('wheel',e=>{e.preventDefault();zoomY(e.deltaY<0?.88:1/.88)},{passive:false})}
 
+// ---------- Chart nach oben / unten verschieben (Wischen oder Ziehen im Chart) ----------
+function yRefresh(){if(cs)cs.applyOptions({autoscaleInfoProvider:scaleProv})}
+function yUnpin(){yPin=false;stR=null;zc=null;$('recenter').hidden=true;yRefresh()}
+{const el=$('chart'),pts=new Set();let st=null;
+const inPane=(e)=>{const r=el.getBoundingClientRect(),pw=chart?chart.priceScale('right').width():0,th=chart?chart.timeScale().height():0,x=e.clientX-r.left,y=e.clientY-r.top;return x>=0&&y>=0&&x<r.width-pw&&y<r.height-th?y:null};
+el.addEventListener('pointerdown',e=>{pts.add(e.pointerId);st=null;if(pts.size>1||vpMode||(e.pointerType==='mouse'&&e.button!==0))return;const y=inPane(e);if(y!==null)st={y,y0:y,on:false}},true);
+el.addEventListener('pointermove',e=>{if(!st||pts.size>1||!B.length||!cs)return;const y=e.clientY-el.getBoundingClientRect().top;
+if(!st.on){if(Math.abs(y-st.y0)<8||!stR)return;st.on=true;if(!yPin){yPin=true;zc=(stR.a+stR.b)/2;yH=(stR.b-stR.a)/2;yV=vz;$('recenter').hidden=false}st.y=y}
+const a=cs.coordinateToPrice(st.y),b=cs.coordinateToPrice(y);if(a==null||b==null)return;zc+=a-b;st.y=y;yRefresh();ver++},true);
+const up=e=>{pts.delete(e.pointerId);if(!pts.size)st=null};
+for(const t of ['pointerup','pointercancel'])el.addEventListener(t,up,true);el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')up(e)},true);
+$('recenter').addEventListener('click',yUnpin)}
+
 // ---------- Reiter (Handy) ----------
 function setTab(t){if(!['signal','muster','levels','setup'].includes(t))t='signal';S.ptab=t;$('side').dataset.tab=t;for(const b of $('ptabs').children)b.classList.toggle('on',b.dataset.t===t)}
 $('ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;setTab(b.dataset.t);save()});
@@ -1128,7 +1145,8 @@ const i=Math.max(0,Math.min(B.length-1,Math.round(lg))),store=vpMode==='vwap'?S.
 function setVpMode(m){vpMode=m||false;$('hint').hidden=!vpMode;$('hint').textContent=vpMode==='vwap'?'Tippe auf die Kerze, an der der VWAP beginnen soll (z. B. ein Hoch oder Tief)':'Tippe auf die Kerze, an der das Volumenprofil beginnen soll';
 $('vpBtn').textContent=vpMode==='vp'?'Abbrechen':'Volumenprofil verankern';$('vpBtn').classList.toggle('on',vpMode==='vp')}
 $('vpBtn').addEventListener('click',()=>setVpMode(vpMode==='vp'?false:'vp'));
-$('hmSel').value=S.hm;$('hmSel').addEventListener('change',()=>{S.hm=$('hmSel').value;save();heatStart()});
+$('hmSel').value=S.hm;$('hmR').value=HMR[S.hmR]?S.hmR:'1d';$('hmR').hidden=S.hm!=='liq';$('hmSel').addEventListener('change',()=>{S.hm=$('hmSel').value;$('hmR').hidden=S.hm!=='liq';save();heatStart()});
+$('hmR').addEventListener('change',()=>{S.hmR=$('hmR').value;save();heatStart()});
 $('resetBtn').addEventListener('click',resetView);
 // Mausrad auf der rechten Preisskala: Kerzen größer/kleiner (wie TradingView)
 $('chart').addEventListener('wheel',e=>{if(!chart||!B.length)return;const r=$('chart').getBoundingClientRect(),pw=chart.priceScale('right').width()||60;if(e.clientX<r.right-pw)return;e.preventDefault();e.stopPropagation();zoomY(e.deltaY<0?.88:1/.88)},{passive:false,capture:true});
