@@ -213,14 +213,14 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 <div data-tab="signal" class="card"><h2 id="sigHead">Ausblick</h2><p class="phase" id="phase">–</p><p class="plan" id="plan"></p><div id="pos"></div></div>
 <div data-tab="signal" class="card" id="suCard"><h2>Setup-Scanner · Long & Short</h2><div class="styles" id="styles" role="group" aria-label="Trading-Stil"></div><p class="empty" id="styleDesc"></p><div id="suNow"></div><div id="suLast"></div><div id="suStats"></div><label class="minsc">Mindest-Punkte für ein Signal<input type="number" id="suMin" min="2" max="9"></label></div>
 <div data-tab="signal" class="card" id="ppCard"><h2>Papiertrading · Spielgeld</h2>
-<div class="pptg"><button class="btn" id="ppOn" type="button" aria-pressed="false">Papiertrading aus</button><button class="btn" id="ppAl" type="button" aria-pressed="false">Alarm aus</button></div>
+<div class="pptg"><button class="btn" id="ppOn" type="button" aria-pressed="false">Papiertrading aus</button><button class="btn" id="ppAl" type="button" aria-pressed="false">Alarm aus</button><button class="btn" id="ppFav" type="button" aria-pressed="true">Favoriten-Scan an</button></div><p class="empty" id="ppFavS"></p>
 <p class="empty" id="ppHint"></p><dl class="kv" id="ppKv"></dl><div id="ppEqW"></div>
 <details class="ppd"><summary>Einstellungen Spielgeld &amp; Alarm</summary><div class="form">
 <label>Startkapital ($)<input type="number" id="ppStart" min="10" step="10" inputmode="decimal"></label>
 <label>Risiko pro Trade (%)<input type="number" id="ppRisk" min="0.1" max="10" step="0.1" inputmode="decimal"></label>
 <label>Hebel maximal (Setups)<input type="number" id="ppLev" min="1" max="100" inputmode="numeric"></label>
 <label>Gebühr je Seite (%)<input type="number" id="ppFee" min="0" max="1" step="0.01" inputmode="decimal"></label>
-<label class="chk full" id="ppWatchL" hidden><input type="checkbox" id="ppWatch">Im Hintergrund weiterlaufen (Handy-Bildschirm aus)</label>
+<label class="chk full" id="ppWatchL" hidden><input type="checkbox" id="ppWatch">Im Hintergrund weiterlaufen – auch bei Bildschirm aus, weggewischter App und nach Neustart</label>
 <button class="btn full" id="ppBat" type="button" hidden>Akku-Optimierung für die App ausschalten</button>
 <button class="btn full" id="ppTest" type="button">Alarm testen</button>
 <button class="btn full" id="ppReset" type="button">Konto zurücksetzen</button>
@@ -994,7 +994,7 @@ function setTab(t){if(!['signal','muster','levels','setup'].includes(t))t='signa
 $('ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;setTab(b.dataset.t);save()});
 setTab(S.ptab);
 // ---------- Papiertrading (Spielgeld) + Alarm ----------
-const PPK='amdPaper',PPD={on:false,alarm:false,watch:false,start:1000,base:1000,bal:1000,risk:1,lev:10,fee:.06,open:[],hist:[],seen:[],peak:1000,mdd:0};
+const PPK='amdPaper',PPD={on:false,alarm:false,watch:false,fav:true,start:1000,base:1000,bal:1000,risk:1,lev:10,fee:.06,open:[],hist:[],seen:[],peak:1000,mdd:0};
 let PP=Object.assign({},PPD);try{Object.assign(PP,JSON.parse(localStorage.getItem(PPK)||'{}'))}catch(e){}
 const ppSave=()=>{try{localStorage.setItem(PPK,JSON.stringify(PP))}catch(e){}};
 const APP=window.AMDApp||null;
@@ -1018,13 +1018,13 @@ const prOf=p=>p.prec||precFor(p.entry);
 const ppUsed=()=>PP.open.reduce((s,p)=>s+p.margin,0);
 const ppFree=()=>Math.max(0,PP.bal-ppUsed());
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-function ppOpen(g,px){
-if(PP.open.some(p=>!p.man&&p.ex===S.ex&&p.sym===S.sym))return'übersprungen – auf '+coin(S.sym)+' läuft schon eine Setup-Position';
+function ppOpen(g,px,c){c=c||{ex:S.ex,sym:S.sym,tf:S.tf};
+if(PP.open.some(p=>!p.man&&p.ex===c.ex&&p.sym===c.sym))return'übersprungen – auf '+coin(c.sym)+' läuft schon eine Setup-Position';
 const dir=g.dir;if(dir>0?(px<=g.stop||px>=g.target):(px>=g.stop||px<=g.target))return'übersprungen – Kurs ist schon zu weit gelaufen';
 const dist=Math.abs(px-g.stop);if(!(dist>0))return'übersprungen';
 const free=ppFree();let qty=PP.bal*PP.risk/100/dist,notional=qty*px;
 if(notional>free*PP.lev){notional=free*PP.lev;qty=notional/px}if(notional<5)return'übersprungen – kein freies Spielgeld';
-const p={id:newId(),ex:S.ex,sym:S.sym,tf:S.tf,style:S.style,dir,entry:px,stop:g.stop,target:g.target,qty,notional,margin:notional/PP.lev,lev:PP.lev,prec:precFor(px),t0:Date.now(),until:Date.now()+g.hz*IVMS[S.tf],score:g.score,reasons:g.reasons.slice(0,6),px};
+const p={id:newId(),ex:c.ex,sym:c.sym,tf:c.tf,style:S.style,fav:!!c.fav,dir,entry:px,stop:g.stop,target:g.target,qty,notional,margin:notional/PP.lev,lev:PP.lev,prec:precFor(px),t0:Date.now(),until:Date.now()+g.hz*IVMS[c.tf],score:g.score,reasons:g.reasons.slice(0,6),px};
 p.liq=liqOf(Object.assign({},p,{liq:undefined}));PP.open.push(p);ppSyncWatch();
 return(dir>0?'Long':'Short')+' eröffnet: '+usd(notional)+' Positionsgröße'}
 function ppClose(p,x,why){const fee=(p.notional+p.qty*x)*PP.fee/100,pnl=p.dir*(x-p.entry)*p.qty-fee,r=p.stop!=null?p.dir*(x-p.entry)/Math.abs(p.entry-p.stop):null;
@@ -1057,16 +1057,36 @@ for(const p of ps){if(!PP.open.includes(p))continue;const st=m0(p);let done=fals
 if(!done)done=ppHit(p,last.c,last.c);if(!done){p.px=last.c;p.chk=last.ms;if(p.until&&Date.now()>=p.until)ppClose(p,last.c,'Zeitlimit erreicht')}ch=true}}catch(e){}}
 ppBusy=false;if(ch){ppSave();ppRender()}}
 setInterval(ppWatch,10000);
+// ---------- Favoriten-Scan: Setups auf allen Favoriten erkennen und mit Spielgeld handeln ----------
+const FS={last:{},busy:false,t:0,err:0};
+function scanBars(bars){const sv={B,SU,prec,set:S.setup};try{B=bars;prec=precFor(bars[bars.length-1].c);S.setup=true;computeSetups();return SU}finally{B=sv.B;SU=sv.SU;prec=sv.prec;S.setup=sv.set}}
+async function favScan(){if(FS.busy||!PP.fav||!(PP.on||PP.alarm)||!S.favs.length)return;FS.busy=true;let err=0,ch=false;const st=S.style,tf=sty().tf,iv=IVMS[tf],cur=Math.floor(Date.now()/iv)*iv;
+try{for(const f of S.favs.slice()){const ex=EX[f.ex];if(!ex)continue;const k=[f.ex,f.sym,tf,st].join('|');if(FS.last[k]===cur)continue;
+let bars;try{bars=await ex.hist(f.sym,tf,500)}catch(e){err++;continue}
+if(!bars||bars.length<60||bars[bars.length-1].ms<cur)continue; // neue Kerze noch nicht da – beim nächsten Durchlauf
+FS.last[k]=cur;const R=scanBars(bars),n=bars.length,g=R&&R.sigs.length?R.sigs[R.sigs.length-1]:null;
+if(g&&g.i===n-2&&Date.now()-(bars[g.i].ms+iv)<=Math.max(iv,15e3)){const key=[f.ex,f.sym,tf,st,bars[g.i].ms,g.dir].join('|');
+if(!PP.seen.includes(key)){PP.seen.push(key);if(PP.seen.length>300)PP.seen=PP.seen.slice(-300);const pr=precFor(g.entry),fm=x=>fmtN(x,pr);
+const info=PP.on?ppOpen(g,bars[n-1].c,{ex:f.ex,sym:f.sym,tf,fav:true}):'';ch=true;
+alarm((g.dir>0?'LONG':'SHORT')+'-Setup '+coin(f.sym)+' '+tf+' · '+exS(f.ex)+' (Favorit)',g.score+' Punkte · Entry '+fm(g.entry)+' · Stop '+fm(g.stop)+' · Ziel '+fm(g.target)+(info?'\nPapiertrading: '+info:''),g.dir>0)}}
+await new Promise(r=>setTimeout(r,300))}}
+finally{FS.busy=false;FS.t=Date.now();FS.err=err;if(ch)ppSave();ppRender();if(ch&&B.length)recompute()}}
+setInterval(favScan,30000);setTimeout(favScan,8000);
+// vom Android-Hintergrunddienst alle 20 s angestoßen (dort bremst Android die Zeitgeber der Seite)
+window.bgTick=()=>{ppWatch();favScan()};
 function ppEq(){const H=PP.hist.slice().reverse();let b=PP.base;const pts=[b];for(const t of H){b+=t.pnl;pts.push(b)}if(pts.length<2)return'';
 const mn=Math.min(...pts),mx=Math.max(...pts),W=300,Hh=56,sp=mx-mn||1,xy=pts.map((v,i)=>(i/(pts.length-1)*W).toFixed(1)+','+(Hh-4-(v-mn)/sp*(Hh-8)).toFixed(1)).join(' '),y0=(Hh-4-(PP.base-mn)/sp*(Hh-8)).toFixed(1);
 return'<svg class="ppeq" viewBox="0 0 '+W+' '+Hh+'" preserveAspectRatio="none" aria-label="Verlauf des Kontostands"><line x1="0" x2="'+W+'" y1="'+y0+'" y2="'+y0+'" stroke="var(--line)" stroke-dasharray="3 3"/><polyline fill="none" stroke="'+(pts[pts.length-1]>=PP.base?'var(--up)':'var(--down)')+'" stroke-width="2" vector-effect="non-scaling-stroke" points="'+xy+'"/></svg>'}
 function ppRender(){if(!$('ppCard'))return;
 $('ppOn').textContent=PP.on?'Papiertrading an':'Papiertrading aus';$('ppOn').classList.toggle('on',PP.on);$('ppOn').setAttribute('aria-pressed',String(PP.on));
 $('ppAl').textContent=PP.alarm?'Alarm an':'Alarm aus';$('ppAl').classList.toggle('on',PP.alarm);$('ppAl').setAttribute('aria-pressed',String(PP.alarm));
-$('ppHint').textContent=(PP.on?'Jedes neue Setup in diesem Chart ('+coin(S.sym)+' · '+S.tf+' · '+exS(S.ex)+') wird automatisch mit Spielgeld gehandelt.':'Einschalten, dann handelt die App jedes neue Setup im offenen Chart automatisch mit Spielgeld – ohne echtes Geld und ohne Börsenkonto.')+' Eigene Trades eröffnest du unter dem Chart mit Long oder Short; dort stehen auch alle offenen Positionen.';
+$('ppHint').textContent=(PP.on?'Jedes neue Setup in diesem Chart ('+coin(S.sym)+' · '+S.tf+' · '+exS(S.ex)+')'+(PP.fav&&S.favs.length?' und auf deinen Favoriten':'')+' wird automatisch mit Spielgeld gehandelt.':'Einschalten, dann handelt die App jedes neue Setup im offenen Chart automatisch mit Spielgeld – ohne echtes Geld und ohne Börsenkonto.')+' Eigene Trades eröffnest du unter dem Chart mit Long oder Short; dort stehen auch alle offenen Positionen.';
 const H=PP.hist,w=H.filter(t=>t.pnl>0).length,unr=PP.open.reduce((s,p)=>s+uPnl(p),0),tot=PP.bal-PP.base,HR=H.filter(t=>t.r!=null),avgR=HR.length?HR.reduce((s,t)=>s+t.r,0)/HR.length:0;
 $('ppKv').innerHTML='<dt>Kontostand</dt><dd><b>'+usd(PP.bal)+'</b></dd>'+(PP.open.length?'<dt>Offene Positionen</dt><dd>'+PP.open.length+'</dd><dt>Inkl. offener Positionen</dt><dd>'+usd(PP.bal+unr)+'</dd>':'')+'<dt>Gewinn / Verlust</dt><dd class="'+(tot>=0?'up':'dn')+'">'+usd(tot)+' ('+ppPct(tot/PP.base*100)+')</dd><dt>Trades</dt><dd>'+H.length+(H.length?' · '+Math.round(w/H.length*100)+' % Gewinner':'')+'</dd><dt>Ø pro Trade</dt><dd>'+(HR.length?rTxt(avgR):'–')+'</dd><dt>Größter Rückgang</dt><dd>'+(PP.mdd>=.05?'−'+PP.mdd.toFixed(1).replace('.',',')+' %':'–')+'</dd>';
 $('ppEqW').innerHTML=ppEq();
+$('ppFav').textContent=PP.fav?'Favoriten-Scan an':'Favoriten-Scan aus';$('ppFav').classList.toggle('on',!!PP.fav);$('ppFav').setAttribute('aria-pressed',String(!!PP.fav));
+{const ft=sty().tf;$('ppFavS').textContent=!PP.fav?'Favoriten-Scan aus – nur der offene Chart wird beobachtet.':!S.favs.length?'Noch keine Favoriten. Merke Coins oben mit ☆, dann sucht die App dort nach Setups.':
+'Sucht auf '+S.favs.length+' Favorit'+(S.favs.length>1?'en':'')+' ('+S.favs.map(f=>coin(f.sym)).join(', ')+') nach '+sty().n+'-Setups im '+ft+'-Chart, nach jeder geschlossenen Kerze.'+(FS.t?' Zuletzt geprüft '+new Date(FS.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+(FS.err?' · '+FS.err+' nicht erreichbar':'')+'.':'')+(PP.on||PP.alarm?'':' Schalte Papiertrading oder Alarm ein, damit der Scan startet.')}
 $('ppStart').value=PP.start;$('ppRisk').value=PP.risk;$('ppLev').value=PP.lev;$('ppFee').value=PP.fee;$('ppWatch').checked=!!PP.watch;$('ppWatchL').hidden=!APP;$('ppBat').hidden=!(APP&&APP.battery);
 tRender()}
 // ---------- Trades: Börsen-Ansicht unter dem Chart ----------
@@ -1127,6 +1147,7 @@ for(const id of ['tList','tHistW'])$(id).addEventListener('keydown',e=>{if((e.ke
 tab('pos')}
 function ppInit(){
 $('ppOn').addEventListener('click',()=>{PP.on=!PP.on;ppSave();ppSyncWatch();ppRender()});
+$('ppFav').addEventListener('click',()=>{PP.fav=!PP.fav;ppSave();ppRender();if(PP.fav)favScan()});
 $('ppAl').addEventListener('click',()=>{PP.alarm=!PP.alarm;if(PP.alarm){beep(true);try{if(APP&&APP.perm)APP.perm();else if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}ppSave();ppSyncWatch();ppRender()});
 $('ppTest').addEventListener('click',()=>{const a=PP.alarm;PP.alarm=true;alarm('Test-Alarm '+coin(S.sym),'So meldet sich die App, wenn ein Setup kommt.',true);PP.alarm=a});
 const num=(id,k,lo,hi)=>$(id).addEventListener('change',()=>{const v=parseFloat(String($(id).value).replace(',','.'));if(isFinite(v)){PP[k]=Math.max(lo,Math.min(hi,v));ppSave()}ppRender()});
@@ -1166,7 +1187,7 @@ $('sym').addEventListener('input',()=>{loadLists();renderSugg()});
 $('sym').addEventListener('keydown',e=>{if(e.key==='Escape'){$('sugg').hidden=true;$('sym').blur()}});
 $('sugg').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b)go(b.dataset.ex,b.dataset.sym)});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.symwrap'))$('sugg').hidden=true});
-$('favBtn').addEventListener('click',()=>{const i=S.favs.findIndex(f=>f.ex===S.ex&&f.sym===S.sym);if(i>=0)S.favs.splice(i,1);else S.favs.push({ex:S.ex,sym:S.sym});save();renderFavs()});
+$('favBtn').addEventListener('click',()=>{const i=S.favs.findIndex(f=>f.ex===S.ex&&f.sym===S.sym);if(i>=0)S.favs.splice(i,1);else S.favs.push({ex:S.ex,sym:S.sym});save();renderFavs();ppRender();favScan()});
 $('favs').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const f=S.favs[+b.dataset.i];if(f)go(f.ex,f.sym)});
 renderFavs();
 $('preset').innerHTML=Object.entries(PRESETS).map(([k,p])=>'<option value="'+k+'">'+esc(p.n)+'</option>').join('');
