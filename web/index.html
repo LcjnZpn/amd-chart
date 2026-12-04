@@ -538,7 +538,7 @@ if(X.ws){const w=X.ws(sym);return(onBar,onState)=>{const lb=B[B.length-1];let cu
 return wsLive(w.url,w.sub||null,m=>{const tr=w.parse(m);if(!tr||!tr.length)return;let done=null;for(const t of trClean(tr)){const kk=Math.floor(t.ms/iv)*iv;if(cur&&kk<cur.ms)continue;if(!cur||kk>cur.ms){if(cur)done={...cur};cur={ms:kk,o:t.p,h:t.p,l:t.p,c:t.p,v:0}}if(t.p>cur.h)cur.h=t.p;if(t.p<cur.l)cur.l=t.p;cur.c=t.p;cur.v+=t.q}if(done)onBar(done);if(cur)onBar({...cur})},w.ping)(onBar,onState)}}
 return(onBar,onState)=>{let stop=false,t=null;const tick=async()=>{if(stop)return;try{const tr=trClean(await X.trades(sym));if(!stop&&tr.length){const bs=tradesToBars(tr,iv);for(const b of bs.slice(1))onBar(b);const lt=tr[tr.length-1];onBar({ms:Math.floor(lt.ms/iv)*iv,tick:lt.p})}onState(true)}catch(e){onState(false)}if(!stop)t=setTimeout(tick,X.every||1000)};tick();return()=>{stop=true;clearTimeout(t);onState(false)}}}
 if(!EX[S.ex])S.ex='binance';
-if(!Array.isArray(S.favs))S.favs=[];if(!S.vwaps||typeof S.vwaps!=='object')S.vwaps={};if(!['off','liq','book'].includes(S.hm))S.hm='off';if(!S.col||typeof S.col!=='object')S.col={};S.vr=Object.assign({on:true,rows:70,w:28,split:true,upC:'#26c6da',dnC:'#1a7f8e',pocC:'#ffd54f',pocLine:true,va:true},S.vr||{});
+if(!Array.isArray(S.favs))S.favs=[];if(!S.day15){if(S.style==='day'&&S.tf==='5m')S.tf='15m';S.day15=true;save()}if(!S.vwaps||typeof S.vwaps!=='object')S.vwaps={};if(!['off','liq','book'].includes(S.hm))S.hm='off';if(!S.col||typeof S.col!=='object')S.col={};S.vr=Object.assign({on:true,rows:70,w:28,split:true,upC:'#26c6da',dnC:'#1a7f8e',pocC:'#ffd54f',pocLine:true,va:true},S.vr||{});
 const AK_ITEMS=[['dv','Daily VWAP','#5ff5d0',1],['wv','Weekly VWAP','#ff9800',1],['mv','Monthly VWAP','#8e5cf7',1],['ath','ATH VWAP','#ff00ff',1],['atl','ATL VWAP','#00e5ff',1],['sw','Swing VWAP','#b2b5be',1],['fib','Fib-Level (letzter Swing)','#5ff5d0',1],['e21','EMA 21','#2962ff',1],['e50','EMA 50','#f23645',1],['e200','EMA 200','#fdd835',1],['c1','EMA eigene 1','#00e676',0],['c2','EMA eigene 2','#ff9800',0]];
 S.ak=Object.assign({on:true,lab:false,swW:2,c1n:9,c2n:100},Object.fromEntries(AK_ITEMS.map(([k,,c,on])=>[[k,!!on],[k+'C',c]]).flat()),S.ak||{});
 const IDX=new Map(),LS={};
@@ -909,7 +909,7 @@ $('engInfo').innerHTML=(last?'<p class="sulast" style="margin:0 0 10px"><b style
 let SU=null;
 const STYLES={
 scalp:{n:'Scalping',tf:'1m',minS:6,cd:10,tR:1.5,hz:60,lb:3,pad:.15,smin:.4,smax:2,d:'1-Minuten-Chart · enger Stop hinter den letzten 3 Kerzen · Ziel 1,5 R · Trade max. 1 Stunde · strenger (6 Punkte), weil 1m viel Rauschen hat. Gebühren beachten!'},
-day:{n:'Daytrade',tf:'5m',minS:5,cd:12,tR:2,hz:120,lb:5,pad:.2,smin:.5,smax:3,d:'5-Minuten-Chart · Stop hinter den letzten 5 Kerzen · Ziel 2 R · Trade max. 10 Stunden, also innerhalb des Tages. Richtung vorher auf 15m prüfen.'},
+day:{n:'Daytrade',tf:'15m',minS:5,cd:4,tR:2,hz:40,lb:4,pad:.2,smin:.5,smax:3,d:'15-Minuten-Chart · Stop hinter den letzten 4 Kerzen · Ziel 2 R · Trade max. 10 Stunden, also innerhalb des Tages. Richtung vorher auf 1h prüfen.'},
 swing:{n:'Swingtrade',tf:'4h',minS:5,cd:6,tR:3,hz:60,lb:8,pad:.3,smin:1,smax:4,d:'4-Stunden-Chart · weiter Stop hinter den letzten 8 Kerzen · Ziel 3 R · Trade max. 10 Tage. AMD und Tages-VWAP sind hier weniger wichtig – zählen EMA 200, Struktur und Divergenzen.'}};
 const sty=()=>STYLES[S.style]||STYLES.day;
 function computeSetups(){SU=null;if(!S.setup||B.length<60)return;const ST=sty(),n=B.length,c=B.map(b=>b.c),minS=Math.max(2,Math.min(9,+S.suMin||ST.minS));
@@ -1041,7 +1041,7 @@ let k=B.length-1;while(k>0&&B[k-1].ms>=p.t0)k--;for(;k<B.length&&!done;k++)if(B[
 if(!done)done=ppHit(p,px,px);if(!done)p.chk=B[B.length-1].ms;if(!done&&p.until&&Date.now()>=p.until){ppClose(p,px,'Zeitlimit erreicht');done=true}ch=true}
 if(ch)ppSave();return ch}
 let ppLast=0;function ppLive(){const c=PP.open.length?ppCheck():false;if(Date.now()-ppLast>1000){ppLast=Date.now();if(c)ppRender();else tLight()}}
-function ppScan(){if(!B.length)return;ppCheck();if(!SU||!SU.sigs.length)return;
+function ppScan(){if(!B.length)return;ppCheck();if(!SU||!SU.sigs.length||S.tf!==sty().tf)return;
 const g=SU.sigs[SU.sigs.length-1],n=B.length,iv=IVMS[S.tf];if(g.i!==n-2)return;const bm=B[g.i].ms,age=Date.now()-(bm+iv);if(age>Math.max(iv,15e3)||age<-iv)return;
 const key=[S.ex,S.sym,S.tf,S.style,bm,g.dir].join('|');if(PP.seen.includes(key))return;PP.seen.push(key);if(PP.seen.length>300)PP.seen=PP.seen.slice(-300);
 const info=PP.on?ppOpen(g,B[n-1].c):'';
