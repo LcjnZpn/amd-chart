@@ -74,6 +74,13 @@ Die App holt Kurse von 18 Märkten: **Binance, Bybit, OKX, Bitget, Gate, MEXC, K
 - **Im Hintergrund weiterlaufen** (Einstellungen Spielgeld & Alarm): Die App arbeitet dann weiter, auch wenn der Bildschirm aus ist, du sie wegwischst oder das Handy neu startest. Oben in den Benachrichtigungen steht „AMD Chart beobachtet den Markt“. Ausschalten über denselben Haken.
 - Für zuverlässigen Betrieb einmal **„Akku-Optimierung für die App ausschalten“** tippen. Bei Samsung, Xiaomi & Co. zusätzlich in den Akku-Einstellungen die App auf „Nicht einschränken“ stellen.
 
+## Auswertung, Export und heiße Coins
+
+- **Auswertung** (Reiter unter dem Chart): Trefferquote, Ø R und Ergebnis nach Punktzahl, Grund im Setup, Long/Short, Ausgang, Uhrzeit, Coin und Quelle. Unter „Auffällig“ stehen Gruppen mit mind. 8 Trades, die deutlich besser oder schlechter laufen. Unter etwa 30 Trades ist vieles noch Zufall.
+- **Trades exportieren** (unten in der Auswertung): speichert Trades, offene Positionen und Einstellungen als Datei – in der Android-App über das Teilen-Menü (WhatsApp, Mail, Drive …).
+- **Heiße Coins** (Signale → Papiertrading): Unter den 40 meistgehandelten OKX-Perps (mind. 5 Mio. USDT Umsatz) nimmt die App die mit der stärksten 24-h-Bewegung (Anzahl einstellbar, Standard 5) und scannt sie wie Favoriten. Die Liste wird alle 20 Minuten erneuert.
+- **Backtest** (für Entwickler): GitHub → Actions → „Backtest“ → Run workflow. Ergebnis im Branch `backtest-ergebnisse`.
+
 ## Eigene Trades (Spielgeld) – Ansicht wie auf einer Börse
 
 Direkt unter dem Chart:

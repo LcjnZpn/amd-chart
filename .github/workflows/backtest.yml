@@ -1,9 +1,6 @@
 name: Backtest
 
 on:
-  push:
-    branches: [auswertung-heisse-coins]
-    paths: ['tools/backtest/**', '.github/workflows/backtest.yml']
   workflow_dispatch:
     inputs:
       coins:
