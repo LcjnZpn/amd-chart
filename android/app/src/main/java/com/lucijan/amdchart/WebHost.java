@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.Notification;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.content.MutableContextWrapper;
@@ -25,7 +26,12 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import androidx.core.content.FileProvider;
 import androidx.webkit.WebViewAssetLoader;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -181,6 +187,27 @@ final class WebHost {
         c.getSystemService(NotificationManager.class).notify(noteId++, b.build());
     }
 
+    static void shareFile(Context app, String name, String text) {
+        try {
+            File dir = new File(app.getCacheDir(), "export");
+            if (!dir.isDirectory() && !dir.mkdirs()) return;
+            String safe = name == null ? "export.json" : name.replaceAll("[^A-Za-z0-9._-]", "_");
+            File f = new File(dir, safe);
+            try (FileOutputStream out = new FileOutputStream(f)) { out.write(text.getBytes(StandardCharsets.UTF_8)); }
+            Uri uri = FileProvider.getUriForFile(app, app.getPackageName() + ".files", f);
+            Intent send = new Intent(Intent.ACTION_SEND)
+                    .setType("application/json")
+                    .putExtra(Intent.EXTRA_STREAM, uri)
+                    .putExtra(Intent.EXTRA_SUBJECT, safe)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            send.setClipData(ClipData.newRawUri(safe, uri));
+            Intent chooser = Intent.createChooser(send, "Trades exportieren");
+            Context c = activity != null ? activity : app;
+            if (activity == null) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(chooser);
+        } catch (Exception ignored) { }
+    }
+
     /** Schnittstelle für die Chart-Seite (window.AMDApp) */
     static final class Bridge {
         private final Context app;
@@ -189,6 +216,8 @@ final class WebHost {
             UI.post(() -> { askPermission(); showAlarm(app, title, text); });
         }
         @JavascriptInterface public void watch(final boolean on) { UI.post(() -> setWatch(app, on)); }
+        /** Datei (z. B. Trade-Export) über das Teilen-Menü von Android weitergeben */
+        @JavascriptInterface public void share(final String name, final String text) { UI.post(() -> shareFile(app, name, text)); }
         @JavascriptInterface public void perm() { UI.post(WebHost::askPermission); }
         /** true, wenn gerade kein Bildschirm der App offen ist (Seite läuft nur im Hintergrund) */
         @JavascriptInterface public boolean background() { return activity == null; }

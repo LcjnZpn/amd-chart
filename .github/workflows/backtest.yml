@@ -1,0 +1,51 @@
+name: Backtest
+
+on:
+  push:
+    branches: [auswertung-heisse-coins]
+    paths: ['tools/backtest/**', '.github/workflows/backtest.yml']
+  workflow_dispatch:
+    inputs:
+      coins:
+        description: 'Coins (Binance-Futures-Symbole, mit Komma)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Playwright installieren
+        run: |
+          cd tools/backtest
+          npm init -y >/dev/null
+          npm install playwright@1.47.2
+          npx playwright install --with-deps chromium
+      - name: Backtest rechnen
+        env:
+          COINS: ${{ github.event.inputs.coins }}
+        run: |
+          [ -z "$COINS" ] && unset COINS
+          node tools/backtest/run.mjs
+          cat tools/backtest/out/bericht.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Ergebnis im Branch backtest-ergebnisse ablegen
+        run: |
+          cp -r tools/backtest/out /tmp/out
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git fetch origin backtest-ergebnisse || true
+          git checkout -B backtest-ergebnisse
+          git rm -rq --cached . >/dev/null
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp /tmp/out/* .
+          git add bericht.md ergebnisse.json
+          git commit -qm "Backtest $(date -u +%F)"
+          git push -f origin backtest-ergebnisse
