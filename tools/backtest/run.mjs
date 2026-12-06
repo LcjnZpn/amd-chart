@@ -56,7 +56,7 @@ const ST = await pg.evaluate(() => AMD_TEST.style('day'));
 console.log('Daytrade-Einstellungen der App:', JSON.stringify(ST));
 
 // ---------- Trades simulieren ----------
-const berlinHour = ms => +new Date(ms).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', hour12: false });
+const berlinHour = ms => +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', hour: '2-digit', hourCycle: 'h23' }).format(new Date(ms));
 function simulate(bars, sigs, v) {
   const out = []; let busyUntil = -1;
   for (const g of sigs) {
