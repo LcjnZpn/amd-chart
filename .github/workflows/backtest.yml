@@ -13,7 +13,7 @@ on:
       script:
         description: 'run = Grundtest, round2 = Gebühren/Stop/Zeitrahmen'
         required: false
-        default: 'round2'
+        default: 'round3'
 
 permissions:
   contents: write
@@ -39,7 +39,7 @@ jobs:
           SCRIPT: ${{ github.event.inputs.script }}
         run: |
           [ -z "$COINS" ] && unset COINS
-          node tools/backtest/${SCRIPT:-round2}.mjs
+          node tools/backtest/${SCRIPT:-round3}.mjs
           cat tools/backtest/out/*.md >> "$GITHUB_STEP_SUMMARY"
       - name: Ergebnis im Branch backtest-ergebnisse ablegen
         run: |
