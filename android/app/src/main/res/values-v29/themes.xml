@@ -1,9 +1,0 @@
-<resources>
-    <!-- ab Android 10: hell/dunkel wie das Handy -->
-    <style name="AppTheme" parent="android:Theme.DeviceDefault.DayNight">
-        <item name="android:windowNoTitle">true</item>
-        <item name="android:windowActionBar">false</item>
-        <item name="android:statusBarColor">#07130d</item>
-        <item name="android:navigationBarColor">#07130d</item>
-    </style>
-</resources>
