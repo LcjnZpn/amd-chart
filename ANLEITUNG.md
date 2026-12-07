@@ -93,6 +93,9 @@ Die App holt Kurse von 18 Märkten: **Binance, Bybit, OKX, Bitget, Gate, MEXC, K
 4. Unter dem Chart erscheint **Handeln mit: Spielgeld (App) | OKX Demo**. Mit „OKX Demo“ gehen Long/Short als Market-Order an OKX – TP/SL werden direkt bei OKX hinterlegt. OKX-Positionen stehen oben in der Liste (gestrichelt), Antippen öffnet den Chart, „Schließen“ schließt bei OKX.
 5. Optional: **Setup-Trades an OKX Demo senden** – dann handeln Papiertrading, Favoriten-Scan und heiße Coins über das OKX-Demokonto (Größe nach Risiko vom OKX-Kontostand, eine Position je Coin).
 
+- **Kontostand:** Über der Positionsliste stehen beide Konten – Spielgeld (App) und OKX Demo mit offenem Gewinn/Verlust und verfügbarem Guthaben.
+- **Geschlossene OKX-Positionen** (TP, SL, Liquidation, von Hand – auch direkt in OKX) übernimmt die App in den Verlauf und die Auswertung (Filter „OKX Demo“) und meldet sie per Alarm, wenn „Alarm an“ ist. Übernommen wird ab dem Speichern des Schlüssels.
+
 Diese Version kann **nur Demo** – jede Anfrage trägt fest die Demo-Kennung, echte Orders sind gesperrt.
 
 ## Eigene Trades (Spielgeld) – Ansicht wie auf einer Börse
