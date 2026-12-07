@@ -138,6 +138,9 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .throw{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}.throw small{color:var(--mute);font-size:12px}
 .throw .ppr{display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap}
 .trades [hidden]{display:none!important}
+.tdest{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:13px;color:var(--mute);flex-wrap:wrap}.tdest button{height:34px;padding:0 12px;border:1px solid var(--line);border-radius:17px;background:var(--panel);color:var(--ink);font-size:13px;font-weight:500;cursor:pointer}
+.tdest button.on{background:var(--accent);border-color:var(--accent);color:#fff}.tpos.okx{border-style:dashed}.okchk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:10px}.okchk input{width:20px;height:20px;flex:none}
+.tsec{font-size:12px;font-weight:600;color:var(--mute);margin:10px 0 0;text-transform:uppercase;letter-spacing:.04em}
 .stbl{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 14px}.stbl th,.stbl td{padding:6px 4px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
 .stbl th:first-child,.stbl td:first-child{text-align:left;white-space:normal}.stbl thead th{color:var(--mute);font-weight:500;font-size:12px;border-top:0}
 .sth{font:600 15px 'Space Grotesk',Inter,sans-serif;margin:14px 0 2px}.snote{font-size:13px;color:var(--mute);margin:4px 0}.sflag{font-size:13.5px;margin:3px 0}
@@ -207,6 +210,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 <section class="trades" id="trades" aria-label="Trades mit Spielgeld">
 <div class="thead"><button type="button" class="ttab on" data-tt="pos" id="ttPos">Positionen</button><button type="button" class="ttab" data-tt="hist" id="ttHist">Verlauf</button><button type="button" class="ttab" data-tt="stat" id="ttStat">Auswertung</button><div class="tacc" id="tAcc"></div></div>
 <div id="tPosW">
+<div class="tdest" id="tDest" hidden><span>Handeln mit</span><button type="button" data-d="app">Spielgeld (App)</button><button type="button" data-d="okx">OKX Demo</button></div>
 <form class="ticket" id="ticket" autocomplete="off">
 <label>Einsatz ($)<input type="number" id="tMar" min="1" step="any" inputmode="decimal"></label>
 <label>Hebel (x)<input type="number" id="tLev" min="1" max="125" step="1" inputmode="numeric"></label>
@@ -240,6 +244,19 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 <button class="btn full" id="ppReset" type="button">Konto zurücksetzen</button>
 <p class="empty full">Startkapital gilt ab dem nächsten Zurücksetzen. Risiko = so viel Prozent vom Konto verlierst du, wenn der Stop getroffen wird. Die Positionsgröße rechnet die App daraus selbst aus.</p>
 </div></details></div>
+<div data-tab="spiel" class="card" id="okCard"><h2>OKX · Demo-Handel</h2>
+<p class="empty" id="okInfo"></p>
+<div class="form" id="okKeys">
+<label class="full">API-Schlüssel (Demo)<input id="okK" type="password" autocomplete="off" spellcheck="false"></label>
+<label class="full">Secret<input id="okS" type="password" autocomplete="off" spellcheck="false"></label>
+<label class="full">Passphrase<input id="okP" type="password" autocomplete="off" spellcheck="false"></label>
+<label class="full">Region<select id="okR"><option value="eea">EU – eea.okx.com</option><option value="global">Weltweit – www.okx.com</option></select></label>
+<button class="btn full main" id="okSave" type="button">Schlüssel verschlüsselt speichern</button>
+</div>
+<div id="okOnW" hidden><dl class="kv" id="okKv"></dl>
+<div class="pptg"><button class="btn" id="okTest" type="button">Verbindung prüfen</button><button class="btn" id="okDel" type="button">Schlüssel löschen</button></div>
+<label class="chk okchk"><input type="checkbox" id="okDest">Setup-Trades (Papiertrading) an OKX Demo senden statt ins App-Spielgeld</label></div>
+</div>
 <div data-tab="muster" class="card" id="engCard"><h2>Engulfing-Kerzen</h2><div id="engInfo"></div></div>
 <div data-tab="muster" class="card"><h2>Bilanz der AMD-Signale im geladenen Zeitraum</h2><div id="stats"></div></div>
 <div data-tab="levels" class="card"><h2>POC</h2><dl class="kv" id="pocs"></dl></div>
@@ -1075,7 +1092,7 @@ let ppLast=0;function ppLive(){const c=PP.open.length?ppCheck():false;if(Date.no
 function ppScan(){if(!B.length)return;ppCheck();if(!SU||!SU.sigs.length||S.tf!==sty().tf)return;
 const g=SU.sigs[SU.sigs.length-1],n=B.length,iv=IVMS[S.tf];if(g.i!==n-2)return;const bm=B[g.i].ms,age=Date.now()-(bm+iv);if(age>Math.max(iv,15e3)||age<-iv)return;
 const key=[S.ex,S.sym,S.tf,S.style,bm,g.dir].join('|');if(PP.seen.includes(key))return;PP.seen.push(key);if(PP.seen.length>300)PP.seen=PP.seen.slice(-300);
-const info=PP.on?ppOpen(g,B[n-1].c):'';
+const info=PP.on?(PP.dest==='okx'&&OK.st.set?'wird an OKX Demo gesendet':ppOpen(g,B[n-1].c)):'';if(PP.on&&PP.dest==='okx'&&OK.st.set)okAuto(g,B[n-1].c,{sym:S.sym}).then(m=>alarm('OKX Demo · '+coin(S.sym),m,g.dir>0));
 alarm((g.dir>0?'LONG':'SHORT')+'-Setup '+coin(S.sym)+' '+S.tf+' · '+exS(S.ex),g.score+' Punkte · Entry '+fmt(g.entry)+' · Stop '+fmt(g.stop)+' · Ziel '+fmt(g.target)+(info?'\nPapiertrading: '+info:''),g.dir>0);
 ppSave();ppRender()}
 // Positionen der anderen Coins: alle 10 Sekunden 1-Minuten-Kerzen seit der letzten Prüfung holen (je Coin nur ein Abruf)
@@ -1107,7 +1124,7 @@ if(!bars||bars.length<60||bars[bars.length-1].ms<cur)continue; // neue Kerze noc
 FS.last[k]=cur;const R=scanBars(bars),n=bars.length,g=R&&R.sigs.length?R.sigs[R.sigs.length-1]:null;
 if(g&&g.i===n-2&&Date.now()-(bars[g.i].ms+iv)<=Math.max(iv,15e3)){const key=[f.ex,f.sym,tf,st,bars[g.i].ms,g.dir].join('|');
 if(!PP.seen.includes(key)){PP.seen.push(key);if(PP.seen.length>300)PP.seen=PP.seen.slice(-300);const pr=precFor(g.entry),fm=x=>fmtN(x,pr);
-const info=PP.on?ppOpen(g,bars[n-1].c,{ex:f.ex,sym:f.sym,tf,fav:!!f.fav,hot:!!f.hot}):'';ch=true;
+const toOkx=PP.on&&PP.dest==='okx'&&OK.st.set,info=PP.on?(toOkx?'wird an OKX Demo gesendet':ppOpen(g,bars[n-1].c,{ex:f.ex,sym:f.sym,tf,fav:!!f.fav,hot:!!f.hot})):'';ch=true;if(toOkx)okAuto(g,bars[n-1].c,{sym:f.sym}).then(m=>alarm('OKX Demo · '+coin(f.sym),m,g.dir>0));
 alarm((g.dir>0?'LONG':'SHORT')+'-Setup '+coin(f.sym)+' '+tf+' · '+exS(f.ex)+(f.hot?' (heißer Coin)':' (Favorit)'),g.score+' Punkte · Entry '+fm(g.entry)+' · Stop '+fm(g.stop)+' · Ziel '+fm(g.target)+(info?'\nPapiertrading: '+info:''),g.dir>0)}}
 await new Promise(r=>setTimeout(r,300))}}
 finally{FS.busy=false;FS.t=Date.now();FS.err=err;if(ch)ppSave();ppRender();if(ch&&B.length)recompute()}}
@@ -1137,9 +1154,69 @@ function tMsg(t,cls){$('tInfo').textContent=t;$('tInfo').className=cls||'';tMsgT
 function tInfo(){if(Date.now()<tMsgT)return;const el=$('tInfo');el.className='';
 if(!B.length){el.textContent='Sobald der Chart geladen ist, eröffnest du hier Trades zum aktuellen Kurs.';return}
 const mar=parseFloat(String($('tMar').value).replace(',','.'))||0,lev=Math.round(+$('tLev').value)||1;
-el.textContent='Order zum aktuellen Kurs '+fmt(B[B.length-1].c)+' · '+coin(S.sym)+' · '+exS(S.ex)+' · Positionsgröße '+usd(mar*lev)}
+el.textContent=(PP.tdest==='okx'&&OK.st.set?'Market-Order an OKX Demo · ':'')+'Order zum aktuellen Kurs '+fmt(B[B.length-1].c)+' · '+coin(S.sym)+' · '+exS(S.ex)+' · Positionsgröße '+usd(mar*lev)}
 function tParse(v,px,dir,kind){v=String(v||'').trim().replace(/\s/g,'').replace(',','.');if(!v)return null;const pct=/%$/.test(v),n=parseFloat(v);if(!isFinite(n)||n<=0)return NaN;if(!pct)return n;return px*(1+(kind==='tp'?dir:-dir)*n/100)}
-function tOpen(dir){if(!B.length)return tMsg('Der Chart ist noch nicht geladen.','err');
+// ---------- OKX Demo-Handel (nur Android-App; Schlüssel und Signatur liegen im nativen Teil) ----------
+const OK={can:!!(APP&&APP.okxReq),st:{set:false},inst:null,instT:0,cfg:null,pos:[],bal:null,err:'',t:0,busy:false,id:0,cb:{}};
+window.__okx=(id,txt)=>{const f=OK.cb[id];delete OK.cb[id];if(f)f(txt)};
+function okReq(method,path,body,auth=true){return new Promise((res,rej)=>{if(!OK.can)return rej(new Error('OKX geht nur in der Android-App'));const id=++OK.id,t=setTimeout(()=>{delete OK.cb[id];rej(new Error('Keine Antwort von OKX'))},25000);
+OK.cb[id]=txt=>{clearTimeout(t);let j;try{j=JSON.parse(txt)}catch(e){return rej(new Error('Ungültige Antwort von OKX'))}
+if(String(j.code)!=='0'){const d=j.data&&j.data[0],e=new Error(okMsg((d&&d.sCode)||j.code,(d&&d.sMsg)||j.msg));e.code=(d&&d.sCode)||j.code;return rej(e)}res(j.data||[])};
+try{APP.okxReq(id,method,path,body?JSON.stringify(body):'',!!auth)}catch(e){clearTimeout(t);delete OK.cb[id];rej(e)}})}
+function okMsg(c,m){const K={'50101':'Schlüssel passt nicht zur Umgebung – bitte einen DEMO-Schlüssel verwenden','50102':'Uhrzeit-Abweichung – bitte nochmal versuchen','50103':'Schlüssel fehlt','50105':'Passphrase falsch','50111':'API-Schlüssel ungültig','50113':'Signatur ungültig – Secret prüfen','50119':'API-Schlüssel existiert nicht (Region prüfen: EU = eea.okx.com)','51008':'Nicht genug Guthaben im Demo-Konto','51010':'Im aktuellen Kontomodus nicht möglich – in OKX (Demo) den Kontomodus auf Futures stellen'};return(K[String(c)]||m||'Fehler')+(c&&c!=='app'?' ('+c+')':'')}
+function okStatus(){if(!OK.can)return;try{OK.st=JSON.parse(APP.okxStatus())}catch(e){OK.st={set:false}}}
+async function okInstr(){if(OK.inst&&Date.now()-OK.instT<36e5)return OK.inst;const M=new Map();
+try{for(const x of await okReq('GET','/api/v5/public/instruments?instType=FUTURES',null,false)){if(x.state!=='live'||!(x.ruleType==='xperp'||/_XPERP/.test(x.instId)))continue;const b=String(x.instFamily||x.uly||x.instId).split('-')[0],o=M.get(b);if(!o||+x.expTime>+o.expTime)M.set(b,x)}}catch(e){}
+try{for(const x of await okReq('GET','/api/v5/public/instruments?instType=SWAP',null,false)){if(x.state!=='live'||!/-USDT-SWAP$/.test(x.instId))continue;const b=x.instId.split('-')[0];if(!M.has(b))M.set(b,x)}}catch(e){}
+if(!M.size)throw new Error('Keine handelbaren Futures bei OKX gefunden');OK.inst=M;OK.instT=Date.now();return M}
+async function okCfg(){if(!OK.cfg)OK.cfg=(await okReq('GET','/api/v5/account/config'))[0]||{};return OK.cfg}
+const okDig=step=>(String(step).split('.')[1]||'').length;
+const okLot=(x,step)=>(Math.floor(x/step+1e-9)*step).toFixed(okDig(step)),okPx=(x,tick)=>(Math.round(x/tick)*tick).toFixed(okDig(tick));
+const okBase=sym=>baseOf(sym)||String(sym).replace(/(USDT|USDC|USD)$/,'');
+const okDir=p=>p.posSide==='short'||(p.posSide==='net'&&+p.pos<0)?-1:1;
+// Order: {sym, dir, notional, lev, tp, sl}  tp/sl: Preis, „2 %“ oder leer
+async function okOpen(o){const base=okBase(o.sym),I=(await okInstr()).get(base);if(!I)throw new Error(base+' ist bei OKX nicht als Future handelbar');
+const cfg=await okCfg();if(String(cfg.acctLv)==='1')throw new Error('Dein OKX-Demokonto ist im Spot-Modus. Stell in OKX (Demo) unter Einstellungen → Kontomodus auf „Futures“ um.');
+const ls=cfg.posMode==='long_short_mode',posSide=ls?(o.dir>0?'long':'short'):null;
+const px=+((await okReq('GET','/api/v5/market/ticker?instId='+encodeURIComponent(I.instId),null,false))[0]||{}).last;if(!(px>0))throw new Error('Kein Kurs von OKX für '+base);
+const tp=tParse(o.tp,px,o.dir,'tp'),sl=tParse(o.sl,px,o.dir,'sl');if(Number.isNaN(tp)||Number.isNaN(sl))throw new Error('TP / SL: Preis oder Prozent eingeben – oder leer lassen');
+if(tp!=null&&(o.dir>0?tp<=px:tp>=px))throw new Error('Take-Profit liegt auf der falschen Seite des OKX-Kurses '+fmtN(px,okDig(I.tickSz)));
+if(sl!=null&&(o.dir>0?sl>=px:sl<=px))throw new Error('Stop-Loss liegt auf der falschen Seite des OKX-Kurses '+fmtN(px,okDig(I.tickSz)));
+const ct=+I.ctVal||1,lot=+I.lotSz||1,min=+I.minSz||lot,lev=Math.max(1,Math.min(+I.lever||10,Math.round(o.lev||1))),n=Math.floor(o.notional/(px*ct)/lot+1e-9)*lot;
+if(n<min)throw new Error('Einsatz zu klein für '+base+' – mindestens etwa '+usd(min*ct*px/lev)+' bei '+lev+'x');
+let mode='isolated';const setLev=m=>okReq('POST','/api/v5/account/set-leverage',Object.assign({instId:I.instId,lever:String(lev),mgnMode:m},m==='isolated'&&posSide?{posSide}:{}));
+try{await setLev(mode)}catch(e){mode='cross';await setLev(mode)}
+const att={};if(tp!=null)Object.assign(att,{tpTriggerPx:okPx(tp,+I.tickSz),tpOrdPx:'-1'});if(sl!=null)Object.assign(att,{slTriggerPx:okPx(sl,+I.tickSz),slOrdPx:'-1'});
+const body=Object.assign({instId:I.instId,tdMode:mode,side:o.dir>0?'buy':'sell',ordType:'market',sz:okLot(n,lot)},posSide?{posSide}:{},Object.keys(att).length?{attachAlgoOrds:[att]}:{});
+await okReq('POST','/api/v5/trade/order',body);setTimeout(okPoll,1200);return{base,inst:I.instId,sz:body.sz,px,lev,mode,notional:n*ct*px}}
+async function okClose(p){await okReq('POST','/api/v5/trade/close-position',Object.assign({instId:p.instId,mgnMode:p.mgnMode||'cross'},p.posSide&&p.posSide!=='net'?{posSide:p.posSide}:{}));setTimeout(okPoll,800)}
+async function okPoll(){if(!OK.can||!OK.st.set||OK.busy)return;OK.busy=true;
+try{const [p,b]=await Promise.all([okReq('GET','/api/v5/account/positions'),okReq('GET','/api/v5/account/balance')]);OK.pos=p.filter(x=>+x.pos!==0);OK.bal=b[0]||null;OK.err='';OK.t=Date.now()}catch(e){OK.err=e.message}
+OK.busy=false;tRender();okRender()}
+setInterval(()=>{if(OK.st.set&&!document.hidden)okPoll()},5000);
+// automatische Setup-Trades an OKX Demo (Größe nach Risiko vom OKX-Kontostand, eine Position je Coin)
+async function okAuto(g,px,c){const base=okBase(c.sym);if(OK.pos.some(p=>String(p.instId).split('-')[0]===base))return'übersprungen – auf '+base+' ist bei OKX schon eine Position offen';
+const eq=+(OK.bal&&(OK.bal.totalEq||OK.bal.adjEq))||0;if(!(eq>0))return'übersprungen – OKX-Kontostand unbekannt (Verbindung prüfen)';
+const dist=Math.abs(px-g.stop);if(!(dist>0))return'übersprungen';const notional=Math.min(eq*PP.risk/100/dist*px,eq*PP.lev);
+try{const r=await okOpen({sym:c.sym,dir:g.dir,notional,lev:PP.lev,tp:String(g.target),sl:String(g.stop)});return'an OKX Demo gesendet: '+r.sz+' Kontrakte '+r.inst+' · '+usd(r.notional)}catch(e){return'OKX Demo: '+e.message}}
+function okRender(){if(!$('okCard'))return;const set=OK.can&&OK.st.set;$('tDest').hidden=!set;if(!set&&PP.tdest==='okx')PP.tdest='app';
+for(const b of $('tDest').querySelectorAll('[data-d]'))b.classList.toggle('on',b.dataset.d===(PP.tdest||'app'));
+for(const b of $('ticket').querySelectorAll('[data-dir]'))b.textContent=(+b.dataset.dir>0?'Long':'Short')+(PP.tdest==='okx'&&set?' · OKX':'');
+if(!OK.can){$('okInfo').textContent='Der OKX-Demo-Handel geht nur in der Android-App – im Browser lassen sich API-Schlüssel nicht sicher aufbewahren.';$('okKeys').hidden=true;$('okOnW').hidden=true;return}
+$('okKeys').hidden=set;$('okOnW').hidden=!set;
+$('okInfo').textContent=set?'Verbunden mit OKX Demo ('+(OK.st.region==='global'?'www.okx.com':'eea.okx.com')+', Schlüssel …'+OK.st.tail+'). Nur Demo-Handel – echte Orders sind in dieser Version gesperrt.':
+'Lege in OKX unter Trading → Demo Trading → Personal Center einen Demo-API-Schlüssel an (Rechte: Read + Trade, kein Withdraw). Die drei Werte werden verschlüsselt auf dem Handy gespeichert und nie angezeigt oder weitergegeben.';
+if(set){const b=OK.bal,eq=b?+(b.totalEq||0):null,av=b&&b.details&&b.details.length?b.details.reduce((s,d)=>s+(+d.availEq||+d.availBal||0)*(+d.eqUsd&&+d.eq?(+d.eqUsd/+d.eq):1),0):null;
+$('okKv').innerHTML='<dt>Kontostand (Demo)</dt><dd><b>'+(eq!=null?usd(eq):'–')+'</b></dd><dt>Verfügbar</dt><dd>'+(av!=null?usd(av):'–')+'</dd><dt>Offene Positionen</dt><dd>'+OK.pos.length+'</dd><dt>Stand</dt><dd>'+(OK.err?'<span class="dn">'+esc(OK.err)+'</span>':OK.t?new Date(OK.t).toLocaleTimeString('de-DE'):'–')+'</dd>';
+$('okDest').checked=PP.dest==='okx'}}
+function okCard(p){const base=String(p.instId).split('-')[0],dir=okDir(p),k=p.instId+'|'+p.posSide,cur=okBase(S.sym)===base,tp=p.closeOrderAlgo&&p.closeOrderAlgo[0];
+return'<div class="tpos okx'+(cur?' cur':'')+'" data-okx="'+esc(k)+'" role="button" tabindex="0" aria-label="Chart von '+esc(base)+' öffnen"><div class="trow1"><div><span class="tc">'+esc(base)+'</span><span class="tbadge '+(dir>0?'L':'S')+'">'+(dir>0?'Long':'Short')+' '+esc(p.lever||'')+'x</span><small>OKX Demo · '+esc(p.instId)+' · '+(p.mgnMode==='isolated'?'isoliert':'Cross')+'</small></div><button class="btn" type="button" data-okclose="'+esc(k)+'">Schließen</button></div>'+
+'<div class="tpnl"><div><small>PnL</small><b data-f="pnl"></b></div><div><small>ROE</small><b data-f="roe"></b></div></div><div class="tgrid"><div><small>Größe</small><span data-f="sz"></span></div><div><small>Einstieg</small><span>'+esc(p.avgPx||'–')+'</span></div><div><small>Aktuell</small><span data-f="px"></span></div><div><small>Liq.</small><span data-f="liq"></span></div>'+
+'<div><small>Kontrakte</small><span>'+esc(String(Math.abs(+p.pos)))+'</span></div><div><small>TP</small><span class="up">'+esc(tp&&tp.tpTriggerPx||'–')+'</span></div><div><small>SL</small><span class="dn">'+esc(tp&&tp.slTriggerPx||'–')+'</span></div><div><small>Seit</small><span>'+esc(p.cTime?dt(+p.cTime):'–')+'</span></div></div></div>'}
+function tOpen(dir){if(PP.tdest==='okx'&&OK.st.set){const mar=parseFloat(String($('tMar').value).replace(',','.')),lev=Math.round(parseFloat($('tLev').value));
+if(!(mar>0))return tMsg('Bitte einen Einsatz eingeben.','err');if(!(lev>=1&&lev<=125))return tMsg('Hebel bitte zwischen 1 und 125.','err');
+tMsg('Sende Order an OKX Demo …','');okOpen({sym:S.sym,dir,notional:mar*lev,lev,tp:$('tTp').value,sl:$('tSl').value}).then(r=>{tMsg((dir>0?'Long ':'Short ')+r.base+' '+r.lev+'x bei OKX Demo: '+r.sz+' Kontrakte ('+r.inst+') · '+usd(r.notional)+(r.mode==='cross'?' · Cross-Margin':''),'ok');$('tTp').value='';$('tSl').value=''}).catch(e=>tMsg('OKX Demo: '+e.message,'err'));return}
+if(!B.length)return tMsg('Der Chart ist noch nicht geladen.','err');
 const px=B[B.length-1].c,mar=parseFloat(String($('tMar').value).replace(',','.')),lev=Math.round(parseFloat($('tLev').value));
 if(!(mar>0))return tMsg('Bitte einen Einsatz eingeben.','err');if(!(lev>=1&&lev<=125))return tMsg('Hebel bitte zwischen 1 und 125.','err');
 const free=ppFree();if(mar>free+1e-9)return tMsg('Nicht genug freies Spielgeld – frei sind '+usd(free)+'.','err');
@@ -1165,12 +1242,15 @@ function tLight(){const unr=PP.open.reduce((s,p)=>s+uPnl(p),0);
 $('tAcc').innerHTML='Konto <b>'+usd(PP.bal+unr)+'</b>'+(PP.open.length?' · offen <b class="'+(unr>=0?'up':'dn')+'">'+pnlTxt(unr)+'</b>':'')+'<br>frei '+usd(ppFree());
 for(const el of $('tList').querySelectorAll('[data-open]')){const p=PP.open.find(o=>o.id===el.dataset.open);if(!p)continue;const u=uPnl(p),roe=p.margin>0?u/p.margin*100:0,f=k=>el.querySelector('[data-f="'+k+'"]');
 f('pnl').textContent=pnlTxt(u);f('pnl').className=u>=0?'up':'dn';f('roe').textContent=ppPct(roe);f('roe').className=roe>=0?'up':'dn';f('px').textContent=fmtN(p.px||p.entry,prOf(p))}
+for(const el of $('tList').querySelectorAll('[data-okx]')){const p=OK.pos.find(o=>o.instId+'|'+o.posSide===el.dataset.okx);if(!p)continue;const u=+p.upl||0,roe=(+p.uplRatio||0)*100,f=k=>el.querySelector('[data-f="'+k+'"]');
+f('pnl').textContent=pnlTxt(u);f('pnl').className=u>=0?'up':'dn';f('roe').textContent=ppPct(roe);f('roe').className=roe>=0?'up':'dn';f('px').textContent=p.markPx||p.last||'–';f('liq').textContent=p.liqPx||'–';f('sz').textContent=p.notionalUsd?usd(+p.notionalUsd):'–'}
+if(OK.st.set&&OK.bal)$('tAcc').innerHTML+='<br>OKX Demo <b>'+usd(+OK.bal.totalEq||0)+'</b>';
 tInfo()}
 function tRender(){if(!$('trades'))return;
 $('ttPos').textContent='Positionen ('+PP.open.length+')';$('ttHist').textContent='Verlauf ('+PP.hist.length+')';
-const sig=[tTab,S.ex,S.sym,PP.open.map(p=>p.id).join(','),PP.hist.length].join('|');
+const sig=[tTab,S.ex,S.sym,PP.open.map(p=>p.id).join(','),PP.hist.length,OK.pos.map(p=>p.instId+p.posSide+p.pos+(p.closeOrderAlgo||[]).length).join(',')].join('|');
 if(sig!==tSig){tSig=sig;
-$('tList').innerHTML=PP.open.length?PP.open.slice().reverse().map(tCard).join(''):'<p class="empty">Keine offenen Positionen. Mit Long oder Short eröffnest du einen Trade zum aktuellen Kurs – beliebig viele, auch auf verschiedenen Coins und Börsen. Tippe eine Position an, um ihren Chart zu öffnen.</p>';
+$('tList').innerHTML=(OK.pos.length?'<p class="tsec">OKX Demo</p>'+OK.pos.map(okCard).join('')+(PP.open.length?'<p class="tsec">Spielgeld (App)</p>':''):'')+(PP.open.length?PP.open.slice().reverse().map(tCard).join(''):OK.pos.length?'':'<p class="empty">Keine offenen Positionen. Mit Long oder Short eröffnest du einen Trade zum aktuellen Kurs – beliebig viele, auch auf verschiedenen Coins und Börsen. Tippe eine Position an, um ihren Chart zu öffnen.</p>');
 $('tHistW').innerHTML=PP.hist.length?PP.hist.slice(0,50).map(tHistRow).join('')+(PP.hist.length>50?'<p class="snote">Hier die letzten 50 von '+PP.hist.length+' Trades. Alle sind gespeichert und fließen in die Auswertung ein; „Trades exportieren“ gibt alle aus.</p>':''):'<p class="empty">Noch keine abgeschlossenen Trades.</p>';if(tTab==='stat')tStats()}
 tLight()}
 function tab(t){tTab=t;$('tPosW').hidden=t!=='pos';$('tHistW').hidden=t!=='hist';$('tStatW').hidden=t!=='stat';$('ttPos').classList.toggle('on',t==='pos');$('ttHist').classList.toggle('on',t==='hist');$('ttStat').classList.toggle('on',t==='stat');tRender();if(t==='stat')tStats()}
@@ -1205,12 +1285,23 @@ $('ticket').addEventListener('submit',e=>e.preventDefault());
 $('ticket').addEventListener('click',e=>{const b=e.target.closest('[data-dir]');if(b)tOpen(+b.dataset.dir)});
 $('ttPos').addEventListener('click',()=>tab('pos'));$('ttHist').addEventListener('click',()=>tab('hist'));$('ttStat').addEventListener('click',()=>tab('stat'));
 $('tStatW').addEventListener('click',e=>{if(e.target.closest('#tExport'))tExport()});
-const act=e=>{const c=e.target.closest('[data-close]');if(c){const p=PP.open.find(o=>o.id===c.dataset.close);if(p){ppClose(p,p.px||p.entry,'Von Hand geschlossen');ppSave();recompute();ppRender()}return}
+const act=e=>{const oc=e.target.closest('[data-okclose]');if(oc){const p=OK.pos.find(o=>o.instId+'|'+o.posSide===oc.dataset.okclose);if(p){oc.disabled=true;oc.textContent='…';okClose(p).then(()=>tMsg(String(p.instId).split('-')[0]+' bei OKX Demo geschlossen','ok')).catch(er=>{tMsg('OKX Demo: '+er.message,'err');oc.disabled=false;oc.textContent='Schließen'})}return}
+const ok=e.target.closest('[data-okx]');if(ok){const p=OK.pos.find(o=>o.instId+'|'+o.posSide===ok.dataset.okx);if(p)tGo('okxFut',String(p.instId).split('-')[0]+'USDT');return}
+const c=e.target.closest('[data-close]');if(c){const p=PP.open.find(o=>o.id===c.dataset.close);if(p){ppClose(p,p.px||p.entry,'Von Hand geschlossen');ppSave();recompute();ppRender()}return}
 const o=e.target.closest('[data-open]');if(o){const p=PP.open.find(x=>x.id===o.dataset.open);if(p)tGo(p.ex,p.sym);return}
 const h=e.target.closest('[data-h]');if(h){const t=PP.hist[+h.dataset.h];if(t)tGo(t.ex,t.sym)}};
 $('tList').addEventListener('click',act);$('tHistW').addEventListener('click',act);
-for(const id of ['tList','tHistW'])$(id).addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-open],[data-h]')){e.preventDefault();act(e)}});
-tab('pos')}
+for(const id of ['tList','tHistW'])$(id).addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-open],[data-h],[data-okx]')){e.preventDefault();act(e)}});
+$('tDest').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;PP.tdest=b.dataset.d;ppSave();okRender();tMsgT=0;tInfo()});
+tab('pos');okInit()}
+function okInit(){okStatus();okRender();if(!OK.can)return;
+$('okSave').addEventListener('click',()=>{let r={};try{r=JSON.parse(APP.okxSave($('okK').value,$('okS').value,$('okP').value,$('okR').value))}catch(e){r={ok:false,msg:String(e)}}
+for(const id of ['okK','okS','okP'])$(id).value='';if(!r.ok){$('okInfo').textContent=r.msg||'Speichern fehlgeschlagen';return}OK.cfg=null;okStatus();okRender();okPoll()});
+$('okTest').addEventListener('click',()=>{OK.cfg=null;OK.err='';okPoll().then(()=>okCfg()).then(c=>{$('okInfo').textContent='Verbindung OK · Kontomodus '+({1:'Spot (für Futures umstellen!)',2:'Futures',3:'Multi-Währung',4:'Portfolio'}[c.acctLv]||c.acctLv)+' · Positionsmodus '+(c.posMode==='long_short_mode'?'Long/Short':'Netto')}).catch(e=>{$('okInfo').textContent='Fehler: '+e.message})});
+let armed=0;$('okDel').addEventListener('click',()=>{if(Date.now()-armed>4000){armed=Date.now();$('okDel').textContent='Wirklich löschen? Nochmal tippen';setTimeout(()=>{$('okDel').textContent='Schlüssel löschen'},4000);return}
+APP.okxClear();armed=0;$('okDel').textContent='Schlüssel löschen';OK.pos=[];OK.bal=null;OK.cfg=null;if(PP.dest==='okx')PP.dest='app';PP.tdest='app';ppSave();okStatus();okRender();tRender()});
+$('okDest').addEventListener('change',()=>{PP.dest=$('okDest').checked?'okx':'app';ppSave()});
+if(OK.st.set)okPoll()}
 function ppInit(){
 $('ppOn').addEventListener('click',()=>{PP.on=!PP.on;ppSave();ppSyncWatch();ppRender()});
 $('ppFav').addEventListener('click',()=>{PP.fav=!PP.fav;ppSave();ppRender();if(PP.fav)favScan()});

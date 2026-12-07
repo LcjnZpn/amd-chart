@@ -216,6 +216,16 @@ final class WebHost {
             UI.post(() -> { askPermission(); showAlarm(app, title, text); });
         }
         @JavascriptInterface public void watch(final boolean on) { UI.post(() -> setWatch(app, on)); }
+        // ---- OKX (nur Demo) ----
+        @JavascriptInterface public String okxStatus() { return OkxClient.status(app); }
+        @JavascriptInterface public String okxSave(String k, String s, String p, String region) { return OkxClient.save(app, k, s, p, region); }
+        @JavascriptInterface public void okxClear() { OkxClient.clear(app); }
+        /** Antwort kommt asynchron über window.__okx(id, json) zurück */
+        @JavascriptInterface public void okxReq(final int id, String method, String path, String body, boolean auth) {
+            OkxClient.request(app, method, path, body, auth, json -> UI.post(() -> {
+                if (web != null) web.evaluateJavascript("window.__okx&&window.__okx(" + id + "," + org.json.JSONObject.quote(json) + ")", null);
+            }));
+        }
         /** Datei (z. B. Trade-Export) über das Teilen-Menü von Android weitergeben */
         @JavascriptInterface public void share(final String name, final String text) { UI.post(() -> shareFile(app, name, text)); }
         @JavascriptInterface public void perm() { UI.post(WebHost::askPermission); }

@@ -85,6 +85,16 @@ Die App holt Kurse von 18 Märkten: **Binance, Bybit, OKX, Bitget, Gate, MEXC, K
 - **Heiße Coins** (Signale → Papiertrading): Unter den 40 meistgehandelten OKX-Perps (mind. 5 Mio. USDT Umsatz) nimmt die App die mit der stärksten 24-h-Bewegung (Anzahl einstellbar, Standard 5) und scannt sie wie Favoriten. Die Liste wird alle 20 Minuten erneuert.
 - **Backtest** (für Entwickler): GitHub → Actions → „Backtest“ → Run workflow. Ergebnis im Branch `backtest-ergebnisse`.
 
+## OKX Demo-Handel (Android-App)
+
+1. In OKX auf **Demo Trading** wechseln → Personal Center → **Demo-API-Schlüssel erstellen**: Verwendung „API trading“, Rechte **Read + Trade** (kein Withdraw/Transfer), eigene Passphrase.
+2. In der App: Reiter **Spielgeld** → Karte **OKX · Demo-Handel** → Schlüssel, Secret, Passphrase eingeben, Region **EU** → „Schlüssel verschlüsselt speichern“. Die Werte liegen verschlüsselt im Android-Schlüsselspeicher und werden nie angezeigt.
+3. „Verbindung prüfen“ zeigt Kontostand, Kontomodus und Positionsmodus. Steht dort „Spot“, in OKX (Demo) den Kontomodus auf **Futures** stellen.
+4. Unter dem Chart erscheint **Handeln mit: Spielgeld (App) | OKX Demo**. Mit „OKX Demo“ gehen Long/Short als Market-Order an OKX – TP/SL werden direkt bei OKX hinterlegt. OKX-Positionen stehen oben in der Liste (gestrichelt), Antippen öffnet den Chart, „Schließen“ schließt bei OKX.
+5. Optional: **Setup-Trades an OKX Demo senden** – dann handeln Papiertrading, Favoriten-Scan und heiße Coins über das OKX-Demokonto (Größe nach Risiko vom OKX-Kontostand, eine Position je Coin).
+
+Diese Version kann **nur Demo** – jede Anfrage trägt fest die Demo-Kennung, echte Orders sind gesperrt.
+
 ## Eigene Trades (Spielgeld) – Ansicht wie auf einer Börse
 
 Direkt unter dem Chart:
