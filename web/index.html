@@ -81,6 +81,12 @@ button,input,select{font:inherit;color:inherit}
 .msg:empty{display:none}
 .hint{position:absolute;left:12px;top:12px;z-index:4;background:var(--accent);color:#fff;border-radius:10px;padding:8px 12px;font-weight:500;max-width:calc(100% - 90px)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;padding:12px max(2vw,12px);border-top:1px solid var(--line)}
+.layers{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px;padding:0 max(2vw,12px) 12px}
+.layers[hidden]{display:none}
+.lay{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:9px 12px 9px 38px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);cursor:pointer;position:relative;min-height:48px}
+.lay::before{content:'';position:absolute;left:12px;top:12px;width:16px;height:16px;border-radius:5px;border:2px solid var(--mute)}
+.lay.on{border-color:var(--ink)}.lay.on::before{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--panel)}
+.lay b{font-size:14px;font-weight:600}.lay small{font-size:12px;color:var(--mute);line-height:1.3}
 .tools .sep{flex:1}
 .side{padding:4px max(2vw,12px) 20px}
 .card{border-bottom:1px solid var(--line);padding:16px 0}
@@ -142,14 +148,14 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 html{overscroll-behavior-y:none}
 #pzone{display:none;position:absolute;top:0;right:0;width:74px;bottom:28px;z-index:5;touch-action:none}
 @media(pointer:coarse){#pzone{display:block}}
-.ptabs{display:none}
-.top{padding-top:max(12px,env(safe-area-inset-top));padding-left:max(2vw,12px,env(safe-area-inset-left));padding-right:max(2vw,12px,env(safe-area-inset-right))}
-body{padding-bottom:env(safe-area-inset-bottom)}
-@media(max-width:979px){
 .ptabs{display:flex;gap:4px;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;margin:0 0 4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .ptabs button{flex:1 0 auto;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:var(--panel);font-size:14px;font-weight:500;cursor:pointer;color:var(--ink)}
 .ptabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.side[data-tab=signal] [data-tab]:not([data-tab=signal]),.side[data-tab=muster] [data-tab]:not([data-tab=muster]),.side[data-tab=levels] [data-tab]:not([data-tab=levels]),.side[data-tab=setup] [data-tab]:not([data-tab=setup]){display:none}
+.side[data-tab=signal] [data-tab]:not([data-tab=signal]),.side[data-tab=spiel] [data-tab]:not([data-tab=spiel]),.side[data-tab=muster] [data-tab]:not([data-tab=muster]),.side[data-tab=levels] [data-tab]:not([data-tab=levels]),.side[data-tab=setup] [data-tab]:not([data-tab=setup]){display:none}
+.top{padding-top:max(12px,env(safe-area-inset-top));padding-left:max(2vw,12px,env(safe-area-inset-left));padding-right:max(2vw,12px,env(safe-area-inset-right))}
+body{padding-bottom:env(safe-area-inset-bottom)}
+@media(max-width:979px){
+
 .side .card:last-of-type{border-bottom:0}}
 @media(max-width:600px){
 .top{gap:8px;padding-bottom:8px}
@@ -183,18 +189,21 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 <main>
 <section class="chartwrap"><canvas id="hm"></canvas><div id="chart"></div><canvas id="ov"></canvas><div id="pzone" aria-hidden="true"></div><button type="button" id="recenter" hidden>↕ Zum Kurs</button><div class="tip" id="tip" hidden></div><div class="hint" id="hint" hidden>Tippe auf die Kerze, an der das Volumenprofil beginnen soll</div><div class="msg" id="msg">Lade Kurse …</div></section>
 <section class="tools">
-<button class="btn" id="vpBtn">Volumenprofil verankern</button>
+<button class="btn" id="layBtn" type="button" aria-expanded="false" aria-controls="layers">Ebenen ▾</button>
+<button class="btn" id="tLab" type="button" aria-pressed="true">Labels</button>
 <select id="hmSel" aria-label="Heatmap"><option value="off">Heatmap aus</option><option value="liq">Liquidations-Heatmap</option><option value="book">Bookmap: Orderbuch + Bubbles</option></select><select id="hmR" aria-label="Zeitraum der Liquidations-Heatmap" hidden><option value="12h">12H</option><option value="1d">1D</option><option value="3d">3D</option><option value="1w">1W</option><option value="1m">1M</option></select>
-<button class="btn" id="resetBtn">Ansicht zurücksetzen</button>
-<span class="sep"></span>
-<button class="btn" id="tAmd" aria-pressed="true">AMD</button>
-<button class="btn" id="tPoc" aria-pressed="true">POC</button>
-<button class="btn" id="tVp" aria-pressed="true">Profile</button>
-<button class="btn" id="tVr" aria-pressed="true">VRVP</button>
-<button class="btn" id="tAk" aria-pressed="true">Anker</button>
-<button class="btn" id="tSu" aria-pressed="true">Setups</button>
-<button class="btn" id="tEng" aria-pressed="true">Engulfing</button>
+<button class="btn" id="vpBtn">Profil verankern</button>
+<button class="btn" id="resetBtn">Zurücksetzen</button>
 </section>
+<div class="layers" id="layers" hidden>
+<button class="lay" id="tAmd" type="button" aria-pressed="true"><b>AMD</b><small>Accumulation-Range, Manipulation, Entry/Stop/Ziel des AMD-Zyklus</small></button>
+<button class="lay" id="tSu" type="button" aria-pressed="true"><b>Setups</b><small>Long-/Short-Pfeile mit Punktzahl und Entry/Stop/Ziel</small></button>
+<button class="lay" id="tPoc" type="button" aria-pressed="true"><b>POC</b><small>Tages- und Vortages-POC</small></button>
+<button class="lay" id="tVr" type="button" aria-pressed="true"><b>VRVP</b><small>Volumenprofil des sichtbaren Bereichs (rechts am Rand)</small></button>
+<button class="lay" id="tVp" type="button" aria-pressed="true"><b>Verankerte Profile</b><small>Volumenprofile und VWAPs, die du mit „Profil verankern“ gesetzt hast</small></button>
+<button class="lay" id="tAk" type="button" aria-pressed="true"><b>Anker-Linien</b><small>VWAPs (Tag, Woche, Monat, ATH, ATL) und Fibonacci</small></button>
+<button class="lay" id="tEng" type="button" aria-pressed="true"><b>Engulfing</b><small>Umkehrkerzen markieren</small></button>
+</div>
 <section class="trades" id="trades" aria-label="Trades mit Spielgeld">
 <div class="thead"><button type="button" class="ttab on" data-tt="pos" id="ttPos">Positionen</button><button type="button" class="ttab" data-tt="hist" id="ttHist">Verlauf</button><button type="button" class="ttab" data-tt="stat" id="ttStat">Auswertung</button><div class="tacc" id="tAcc"></div></div>
 <div id="tPosW">
@@ -213,10 +222,10 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 </section>
 </main>
 <aside class="side" id="side" data-tab="signal">
-<nav class="ptabs" id="ptabs" aria-label="Bereiche"><button type="button" data-t="signal">Signale</button><button type="button" data-t="muster">Muster</button><button type="button" data-t="levels">Levels</button><button type="button" data-t="setup">Einstellungen</button></nav>
+<nav class="ptabs" id="ptabs" aria-label="Bereiche"><button type="button" data-t="signal">Signale</button><button type="button" data-t="spiel">Spielgeld</button><button type="button" data-t="muster">Muster</button><button type="button" data-t="levels">Levels</button><button type="button" data-t="setup">Optionen</button></nav>
 <div data-tab="signal" class="card"><h2 id="sigHead">Ausblick</h2><p class="phase" id="phase">–</p><p class="plan" id="plan"></p><div id="pos"></div></div>
 <div data-tab="signal" class="card" id="suCard"><h2>Setup-Scanner · Long & Short</h2><div class="styles" id="styles" role="group" aria-label="Trading-Stil"></div><p class="empty" id="styleDesc"></p><div id="suNow"></div><div id="suLast"></div><div id="suStats"></div><label class="minsc">Mindest-Punkte für ein Signal<input type="number" id="suMin" min="2" max="9"></label></div>
-<div data-tab="signal" class="card" id="ppCard"><h2>Papiertrading · Spielgeld</h2>
+<div data-tab="spiel" class="card" id="ppCard"><h2>Papiertrading · Spielgeld</h2>
 <div class="pptg"><button class="btn" id="ppOn" type="button" aria-pressed="false">Papiertrading aus</button><button class="btn" id="ppAl" type="button" aria-pressed="false">Alarm aus</button><button class="btn" id="ppFav" type="button" aria-pressed="true">Favoriten-Scan an</button><button class="btn" id="ppHot" type="button" aria-pressed="true">Heiße Coins an</button></div><p class="empty" id="ppFavS"></p>
 <p class="empty" id="ppHint"></p><dl class="kv" id="ppKv"></dl><div id="ppEqW"></div>
 <details class="ppd"><summary>Einstellungen Spielgeld &amp; Alarm</summary><div class="form">
@@ -593,7 +602,7 @@ const cd=b=>({time:b.ms/1000,open:b.o,high:b.h,low:b.l,close:b.c});
 const vd=b=>({time:b.ms/1000,value:b.v,color:b.c>=b.o?'rgba('+C.vpU+',.35)':'rgba('+C.vpD+',.35)'});
 let vz=1;
 function syncPriceLines(want){const keep=[];
-for(const w0 of want){const {key,...w}=w0,id=key||w.title,ix=priceLines.findIndex(x=>x.t===id);if(ix>=0){const x=priceLines.splice(ix,1)[0],o=x.o;if(o.price!==w.price||o.color!==w.color||o.lineStyle!==w.lineStyle||o.lineVisible!==w.lineVisible||o.title!==w.title)x.pl.applyOptions(w);x.o=w;keep.push(x)}else keep.push({t:id,o:w,pl:cs.createPriceLine(w)})}
+for(const w0 of want){const {key,...w}=w0,id=key||w.title,ix=priceLines.findIndex(x=>x.t===id);if(S.lab===false)w.title='';if(ix>=0){const x=priceLines.splice(ix,1)[0],o=x.o;if(o.price!==w.price||o.color!==w.color||o.lineStyle!==w.lineStyle||o.lineVisible!==w.lineVisible||o.title!==w.title)x.pl.applyOptions(w);x.o=w;keep.push(x)}else keep.push({t:id,o:w,pl:cs.createPriceLine(w)})}
 for(const x of priceLines)cs.removePriceLine(x.pl);priceLines=keep}
 function resetView(){if(!B.length)return;vz=1;stR=null;zc=null;yPin=false;$('recenter').hidden=true;chart.priceScale('right').applyOptions({autoScale:true});const vis=Math.min(B.length,S.tf==='1m'||isSec(S.tf)?240:160);chart.timeScale().setVisibleLogicalRange({from:B.length-vis,to:B.length+6})}
 function zoomY(f){vz=Math.max(.15,Math.min(6,vz*f));stR=null;if(B.length&&zc===null)zc=B[B.length-1].c;chart.priceScale('right').applyOptions({autoScale:true});cs.applyOptions({autoscaleInfoProvider:scaleProv})}
@@ -613,7 +622,7 @@ vws=[];markLiq(false);computeSetups();computeEngulf();ppScan();
 const an=(S.anchors[akey()]||[]);vps=an.map(ms=>{let si=B.findIndex(b=>b.ms>=ms);return si<0?null:Object.assign(computeVP(B,si,Math.max(10,Math.min(150,+S.rows||40)),Math.max(50,Math.min(95,+S.va||70)))||{},{ms})}).filter(v=>v&&v.rows);
 const MK={mU:['aboveBar','arrowDown',C.man,'M'],mD:['belowBar','arrowUp',C.man,'M'],L:['belowBar','arrowUp',C.up,'LONG'],S:['aboveBar','arrowDown',C.down,'SHORT'],SL:['inBar','circle',C.down,'SL'],TP:['inBar','circle',C.up,'Ziel']};
 const mks=(S.amd?amd.M.map(m=>{const d=MK[m.k];return{time:B[m.i].ms/1000,position:d[0],shape:d[1],color:d[2],text:d[3]}}):[]).concat(SU?SU.sigs.map(g=>({time:B[g.i].ms/1000,position:g.dir>0?'belowBar':'aboveBar',shape:g.dir>0?'arrowUp':'arrowDown',color:g.dir>0?'#2f80ed':'#e0418f',text:(g.dir>0?'L':'S')+g.score})):[]);
-mks.sort((a,b)=>a.time-b.time);cs.setMarkers(mks);
+if(S.lab===false)for(const m of mks)m.text='';mks.sort((a,b)=>a.time-b.time);cs.setMarkers(mks);
 const want=[];
 if(S.poc){if(pocs.cur!=null)want.push({title:'POC',price:pocs.cur,color:C.poc,lineVisible:false,axisLabelVisible:true});if(pocs.last!=null)want.push({title:'Vortag',price:pocs.last,color:C.prev,lineVisible:false,axisLabelVisible:true})}
 const tr=amd.tr;if(S.amd&&amd.state===3&&tr&&tr.res==='open')for(const [t,p,col,st] of [['Entry',tr.entry,'#3b82f6',0],['Stop',tr.stop,C.down,2],['Ziel',tr.target,C.up,2]])want.push({title:t,price:p,color:col,lineWidth:2,lineStyle:st,lineVisible:true,axisLabelVisible:true});
@@ -647,7 +656,7 @@ $('pocs').innerHTML='<dt>Tages-POC</dt><dd>'+fmt(pocs.cur)+'</dd><dt>Vortages-PO
 // Profile
 const lw=vws.map((v,k)=>{const i=v.vw.length-1;return'<div class="vp"><div>VWAP ab '+esc(dt(v.ms))+'<small>VWAP '+fmt(v.vw[i])+' · ±1σ '+fmt(v.vw[i]-v.sd[i])+' – '+fmt(v.vw[i]+v.sd[i])+'</small></div><button data-del="vw:'+k+'" aria-label="VWAP löschen">×</button></div>'}),
 lp=vps.map((v,k)=>'<div class="vp"><div>Volumenprofil ab '+esc(dt(v.ms))+'<small>POC '+fmt(v.pocP)+' · VAH '+fmt(v.vah)+' · VAL '+fmt(v.val)+'</small></div><button data-del="vp:'+k+'" aria-label="Profil löschen">×</button></div>');
-$('vps').innerHTML=lw.length||lp.length?lw.concat(lp).join(''):'<p class="empty">Noch nichts verankert. Tippe auf „Volumenprofil verankern“ und dann auf die Start-Kerze.</p>'}
+$('vps').innerHTML=lw.length||lp.length?lw.concat(lp).join(''):'<p class="empty">Noch nichts verankert. Tippe unter dem Chart auf „Profil verankern“ und dann auf die Start-Kerze.</p>'}
 
 // ---------- Overlay: Ranges & Profile ----------
 const ov=$('ov'),ctx=ov.getContext('2d');let sig='';
@@ -675,7 +684,7 @@ if(pv===null)ctx.moveTo(xc-bw/2,y);else ctx.lineTo(xc-bw/2,y);ctx.lineTo(xc+bw/2
 for(const v of vws){const n=v.vw.length;if(!n)continue;const col=C.avwR;
 for(const [k,al,dash] of [[0,1,[]],[1,.55,[5,4]],[-1,.55,[5,4]],[2,.35,[2,4]],[-2,.35,[2,4]]]){ctx.strokeStyle='rgba('+col+','+al+')';ctx.lineWidth=k?1:2;ctx.setLineDash(dash);ctx.beginPath();let st=false;
 for(let j=0;j<n;j++){const x=X(v.si+j),y=Y(v.vw[j]+k*v.sd[j]);if(x==null||y==null)continue;if(x<-50||x>plotW+50){st=false;continue}if(!st){ctx.moveTo(x,y);st=true}else ctx.lineTo(x,y)}ctx.stroke()}
-ctx.setLineDash([]);const xe=X(v.si+n-1),ye=Y(v.vw[n-1]);if(xe!=null&&ye!=null){const lab='VWAP '+fmt(v.vw[n-1]),tw=ctx.measureText(lab).width,lx=Math.min(xe+8,plotW-tw-8);ctx.fillStyle=C.lbg;ctx.fillRect(lx-3,ye-8,tw+6,15);ctx.fillStyle='rgb('+col+')';ctx.fillText(lab,lx,ye+3)}
+ctx.setLineDash([]);const xe=X(v.si+n-1),ye=Y(v.vw[n-1]);if(xe!=null&&ye!=null&&S.lab!==false){const lab='VWAP '+fmt(v.vw[n-1]),tw=ctx.measureText(lab).width,lx=Math.min(xe+8,plotW-tw-8);ctx.fillStyle=C.lbg;ctx.fillRect(lx-3,ye-8,tw+6,15);ctx.fillStyle='rgb('+col+')';ctx.fillText(lab,lx,ye+3)}
 const xa=X(v.si);if(xa!=null){ctx.strokeStyle='rgba('+col+',.5)';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(xa,0);ctx.lineTo(xa,H);ctx.stroke();ctx.setLineDash([])}}
 HB=[];HL=[];HE=[];drawAnker(X,Y,bw,plotW,H);drawEngulf(X,Y,bw,plotW);
 if(S.hm==='book')drawBubbles(BK.bub.filter(t=>t.usd>=BK.thr),bw,X,Y,plotW,false);
@@ -686,7 +695,7 @@ const lu=v.up[k]/v.max*wmax,ld=v.dn[k]/v.max*wmax;ctx.fillStyle='rgba('+C.vpU+',
 const yp=Y(v.pocP),yh=Y(v.vah),yl=Y(v.val),xr=Math.max(xe,xa+wmax);
 ctx.strokeStyle=C.vpPoc;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(xa,yp);ctx.lineTo(xr,yp);ctx.stroke();
 ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.strokeStyle='rgba('+C.acc+',.8)';ctx.beginPath();ctx.moveTo(xa,yh);ctx.lineTo(xr,yh);ctx.moveTo(xa,yl);ctx.lineTo(xr,yl);ctx.moveTo(xa,0);ctx.lineTo(xa,H);ctx.stroke();ctx.setLineDash([]);
-const lab='POC '+fmt(v.pocP),tw=ctx.measureText(lab).width;const lx=Math.min(Math.max(xa+4,4),plotW-tw-10);ctx.fillStyle=C.lbg;ctx.fillRect(lx-3,yp-17,tw+6,15);ctx.fillStyle=C.vpPoc;ctx.fillText(lab,lx,yp-6)}
+if(S.lab!==false){const lab='POC '+fmt(v.pocP),tw=ctx.measureText(lab).width;const lx=Math.min(Math.max(xa+4,4),plotW-tw-10);ctx.fillStyle=C.lbg;ctx.fillRect(lx-3,yp-17,tw+6,15);ctx.fillStyle=C.vpPoc;ctx.fillText(lab,lx,yp-6)}}
 ctx.restore();
 // Countdown bis zur nächsten Kerze, direkt unter dem Kurs-Label auf der Preisskala
 const lb=B[B.length-1],iv=IVMS[S.tf],yc=Y(lb.c);
@@ -820,9 +829,9 @@ $('akNote').textContent=(miss.length?'Noch nicht geladen: '+miss.join(', ')+' �
 function drawAnker(X,Y,bw,plotW,H){if(!AK.out)return;const ts=chart.timeScale(),vr=ts.getVisibleLogicalRange();if(!vr)return;const f=Math.max(0,Math.floor(vr.from)-1),t=Math.min(B.length-1,Math.ceil(vr.to)+1);
 for(const L of AK.out.lines){ctx.strokeStyle=L.col;ctx.lineWidth=L.w;ctx.beginPath();let st=false;
 for(let i=f;i<=t;i++){const v=L.vals[i];if(v==null||(L.vals.br&&L.vals.br.has(i))){st=false;if(v==null)continue}const x=X(i),y=Y(v);if(x==null||y==null){st=false;continue}if(!st){ctx.moveTo(x,y);st=true}else ctx.lineTo(x,y)}ctx.stroke();HL.push(L);
-if(S.ak.lab){const v=L.vals[B.length-1],x=X(B.length-1),y=v!=null?Y(v):null;if(x!=null&&y!=null&&x<plotW){const lab=L.name+' '+fmt(v),tw=ctx.measureText(lab).width,lx=Math.min(x+10,plotW-tw-6);ctx.fillStyle=C.lbg;ctx.fillRect(lx-3,y-8,tw+6,15);ctx.fillStyle=L.col;ctx.fillText(lab,lx,y+3)}}}
+if(S.ak.lab&&S.lab!==false){const v=L.vals[B.length-1],x=X(B.length-1),y=v!=null?Y(v):null;if(x!=null&&y!=null&&x<plotW){const lab=L.name+' '+fmt(v),tw=ctx.measureText(lab).width,lx=Math.min(x+10,plotW-tw-6);ctx.fillStyle=C.lbg;ctx.fillRect(lx-3,y-8,tw+6,15);ctx.fillStyle=L.col;ctx.fillText(lab,lx,y+3)}}}
 const F=AK.out.fib;if(F){const x0=Math.max(0,X(F.from)||0);ctx.lineWidth=1;let ly=-99;for(const l of F.lv){const y=Y(l.p);if(y==null||y<0||y>H)continue;ctx.strokeStyle=S.ak.fibC;ctx.globalAlpha=l.f===.618||l.f===.5?.95:.6;ctx.setLineDash(l.f===0||l.f===1?[]:[6,4]);ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(plotW,y);ctx.stroke();ctx.globalAlpha=1;ctx.setLineDash([]);
-if(Math.abs(y-ly)<13)continue;ly=y;const lab=String(l.f).replace('.',',')+' · '+fmt(l.p),tw=ctx.measureText(lab).width;ctx.fillStyle=C.lbg;ctx.fillRect(plotW-tw-10,y-14,tw+6,13);ctx.fillStyle=S.ak.fibC;ctx.fillText(lab,plotW-tw-7,y-4)}}}
+if(Math.abs(y-ly)<13||S.lab===false)continue;ly=y;const lab=String(l.f).replace('.',',')+' · '+fmt(l.p),tw=ctx.measureText(lab).width;ctx.fillStyle=C.lbg;ctx.fillRect(plotW-tw-10,y-14,tw+6,13);ctx.fillStyle=S.ak.fibC;ctx.fillText(lab,plotW-tw-7,y-4)}}}
 function buildAkUI(){const A=S.ak;$('akGrid').innerHTML=AK_ITEMS.map(([k,l])=>'<label><input type="checkbox" data-ak="'+k+'"'+(A[k]?' checked':'')+'>'+esc(l)+'</label><span class="duo">'+(k==='sw'?'<input type="number" data-akn="swW" min="1" max="5" value="'+esc(A.swW)+'" aria-label="Linienbreite">':k==='c1'||k==='c2'?'<input type="number" data-akn="'+k+'n" min="2" max="500" value="'+esc(A[k+'n'])+'" aria-label="Länge">':'')+'<input type="color" data-akc="'+k+'C" value="'+esc(A[k+'C'])+'" aria-label="Farbe '+esc(l)+'"></span>').join('')+'<label><input type="checkbox" data-ak="lab"'+(A.lab?' checked':'')+'>Linien beschriften</label><span></span>'}
 $('akGrid').addEventListener('change',e=>{const t=e.target,A=S.ak;if(t.dataset.ak)A[t.dataset.ak]=t.checked;else if(t.dataset.akc)A[t.dataset.akc]=t.value;else if(t.dataset.akn)A[t.dataset.akn]=+t.value;save();recompute()});
 $('akGrid').addEventListener('input',e=>{const t=e.target;if(t.dataset.akc){S.ak[t.dataset.akc]=t.value;ver++}});
@@ -870,7 +879,7 @@ hx.save();hx.beginPath();hx.rect(0,0,plotW,H);hx.clip();
 for(let k=0;k<rows;k++){if(!tot[k])continue;const yt=Y(lo+(k+1)*h),yb=Y(lo+k*h);if(yt==null||yb==null||yb<0||yt>H)continue;const inVA=V.va?(k>=a&&k<=z):true,al=inVA?.62:.26,hh=Math.max(1,yb-yt-1),lu=up[k]/mx*wmax,ld=dn[k]/mx*wmax;
 hx.fillStyle='rgba('+dnR+','+al+')';hx.fillRect(x1-ld,yt,ld,hh);hx.fillStyle='rgba('+upR+','+al+')';hx.fillRect(x1-ld-lu,yt,lu,hh)}
 const yp=Y(lo+(poc+.5)*h);if(yp!=null){hx.strokeStyle=V.pocC;hx.lineWidth=1.5;hx.setLineDash(V.pocLine?[6,4]:[]);hx.beginPath();hx.moveTo(V.pocLine?0:x0,yp);hx.lineTo(x1,yp);hx.stroke();hx.setLineDash([]);
-hx.font='600 11px Inter,system-ui,sans-serif';const lab='VRVP-POC '+fmt(lo+(poc+.5)*h),tw=hx.measureText(lab).width;hx.fillStyle=C.lbg;hx.fillRect(x0-tw-12,yp-8,tw+6,15);hx.fillStyle=V.pocC;hx.fillText(lab,x0-tw-9,yp+3)}
+if(S.lab!==false){hx.font='600 11px Inter,system-ui,sans-serif';const lab='VRVP-POC '+fmt(lo+(poc+.5)*h),tw=hx.measureText(lab).width;hx.fillStyle=C.lbg;hx.fillRect(x0-tw-12,yp-8,tw+6,15);hx.fillStyle=V.pocC;hx.fillText(lab,x0-tw-9,yp+3)}}
 hx.restore();const yTop=Y(hi);HV={x0,x1,top:yTop,rh:(Y(lo)-yTop)/rows,rows,lo,h,up,dn,tot,poc,va:[a,z]}}
 function buildVrUI(){const V=S.vr;$('vrGrid').innerHTML=
 '<label><input type="checkbox" data-vr="on"'+(V.on?' checked':'')+'>Anzeigen</label><span></span>'+
@@ -995,7 +1004,7 @@ for(const t of ['pointerup','pointercancel'])el.addEventListener(t,up,true);el.a
 $('recenter').addEventListener('click',yUnpin)}
 
 // ---------- Reiter (Handy) ----------
-function setTab(t){if(!['signal','muster','levels','setup'].includes(t))t='signal';S.ptab=t;$('side').dataset.tab=t;for(const b of $('ptabs').children)b.classList.toggle('on',b.dataset.t===t)}
+function setTab(t){if(!['signal','spiel','muster','levels','setup'].includes(t))t='signal';S.ptab=t;$('side').dataset.tab=t;for(const b of $('ptabs').children)b.classList.toggle('on',b.dataset.t===t)}
 $('ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;setTab(b.dataset.t);save()});
 setTab(S.ptab);
 // ---------- Papiertrading (Spielgeld) + Alarm ----------
@@ -1205,7 +1214,7 @@ ppInit();
 function onClick(p){if(!vpMode||!B.length)return;let lg=p.logical;if(lg==null&&p.point)lg=chart.timeScale().coordinateToLogical(p.point.x);if(lg==null)return;
 const i=Math.max(0,Math.min(B.length-1,Math.round(lg))),store=vpMode==='vwap'?S.vwaps:S.anchors;(store[akey()]=store[akey()]||[]).push(B[i].ms);save();setVpMode(false);recompute()}
 function setVpMode(m){vpMode=m||false;$('hint').hidden=!vpMode;$('hint').textContent=vpMode==='vwap'?'Tippe auf die Kerze, an der der VWAP beginnen soll (z. B. ein Hoch oder Tief)':'Tippe auf die Kerze, an der das Volumenprofil beginnen soll';
-$('vpBtn').textContent=vpMode==='vp'?'Abbrechen':'Volumenprofil verankern';$('vpBtn').classList.toggle('on',vpMode==='vp')}
+$('vpBtn').textContent=vpMode==='vp'?'Abbrechen':'Profil verankern';$('vpBtn').classList.toggle('on',vpMode==='vp')}
 $('vpBtn').addEventListener('click',()=>setVpMode(vpMode==='vp'?false:'vp'));
 $('hmSel').value=S.hm;$('hmR').value=HMR[S.hmR]?S.hmR:'1d';$('hmR').hidden=S.hm!=='liq';$('hmSel').addEventListener('change',()=>{S.hm=$('hmSel').value;$('hmR').hidden=S.hm!=='liq';save();heatStart()});
 $('hmR').addEventListener('change',()=>{S.hmR=$('hmR').value;save();heatStart()});
@@ -1216,6 +1225,10 @@ $('ex').innerHTML=[['Spot',false],['Futures (Perpetual)',true]].map(([g,f])=>'<o
 $('ex').addEventListener('change',()=>{const k=$('ex').value,q=qBase()||baseOf(S.sym),o=IDX.get(q);go(k,(o&&o[k])||normSym(q)||S.sym)});
 $('vps').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const [t,ks]=b.dataset.del.split(':'),k=+ks,list=t==='vw'?vws:vps,store=t==='vw'?S.vwaps:S.anchors,arr=store[akey()]||[];const ms=list[k]&&list[k].ms;const ix=arr.indexOf(ms);if(ix>=0)arr.splice(ix,1);save();recompute()});
 for(const [id,key] of [['tAmd','amd'],['tPoc','poc'],['tVp','vp'],['tVr','vr'],['tAk','ak'],['tSu','setup'],['tEng','eng']]){const el=$(id),get=()=>key==='ak'?S.ak.on:key==='vr'?S.vr.on:S[key],sync=()=>{el.classList.toggle('on',!!get());el.setAttribute('aria-pressed',String(!!get()))};sync();el.addEventListener('click',()=>{if(key==='ak')S.ak.on=!S.ak.on;else if(key==='vr'){S.vr.on=!S.vr.on;if(typeof buildVrUI==='function')buildVrUI()}else S[key]=!S[key];save();sync();recompute()})}
+{const el=$('tLab'),sync=()=>{const on=S.lab!==false;el.textContent=on?'Labels an':'Labels aus';el.classList.toggle('on',on);el.setAttribute('aria-pressed',String(on))};sync();
+el.addEventListener('click',()=>{S.lab=S.lab===false;save();sync();recompute();hmVer++;ver++})}
+{const btn=$('layBtn'),pan=$('layers'),cnt=()=>{const n=[...pan.querySelectorAll('.lay')].filter(x=>x.classList.contains('on')).length;btn.textContent='Ebenen ('+n+') '+(pan.hidden?'▾':'▴')};
+btn.addEventListener('click',()=>{pan.hidden=!pan.hidden;btn.setAttribute('aria-expanded',String(!pan.hidden));btn.classList.toggle('on',!pan.hidden);cnt()});pan.addEventListener('click',()=>setTimeout(cnt));cnt()}
 $('tfs').innerHTML=TFS.map(([v,l])=>'<button class="btn" type="button" data-tf="'+v+'">'+l+'</button>').join('');
 const syncTf=()=>{for(const b of $('tfs').children)b.classList.toggle('on',b.dataset.tf===S.tf)};syncTf();
 $('tfs').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b||b.dataset.tf===S.tf)return;S.tf=b.dataset.tf;save();syncTf();load()});

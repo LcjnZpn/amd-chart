@@ -63,6 +63,10 @@ Die App holt Kurse von 18 Märkten: **Binance, Bybit, OKX, Bitget, Gate, MEXC, K
 
 ## Chart bedienen
 
+- **Ebenen** (unter dem Chart): öffnet die Liste aller Anzeigen zum Ein- und Ausschalten – AMD, Setups, POC, VRVP, **Verankerte Profile** (die Volumenprofile/VWAPs, die du mit „Profil verankern“ selbst gesetzt hast), Anker-Linien (VWAPs, Fibonacci) und Engulfing.
+- **Labels an/aus:** blendet alle Beschriftungen im Chart aus (Setup-Entry/Stop/Ziel, Fibonacci-Werte, POC-/VWAP-Texte, Text an den Pfeilen). Linien und Preise an der Skala bleiben. Praktisch, wenn die Labels das VRVP verdecken.
+- Rechts bzw. unten gibt es jetzt die Reiter **Signale · Spielgeld · Muster · Levels · Optionen** (auch am PC). Papiertrading, Favoriten-Scan und heiße Coins stehen unter **Spielgeld**.
+
 - **Nach oben / unten verschieben:** im Chart nach oben oder unten wischen (am PC: mit gedrückter Maustaste ziehen). Der Chart bleibt dann an dieser Stelle stehen. **„↕ Zum Kurs“** links unten im Chart holt den aktuellen Kurs wieder in die Mitte.
 - **Zoomen:** auf der Preisskala rechts nach oben/unten ziehen; doppelt tippen setzt zurück. Zwei Finger zoomen die Zeitachse.
 - Die Seite selbst scrollst du außerhalb des Charts (oben bei der Coin-Auswahl oder unten bei den Knöpfen).
