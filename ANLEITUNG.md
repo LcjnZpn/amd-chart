@@ -74,7 +74,7 @@ Die App holt Kurse von 18 Märkten: **Binance, Bybit, OKX, Bitget, Gate, MEXC, K
 
 ## Favoriten-Scan und Hintergrund (Android-App)
 
-- **Favoriten-Scan** (Reiter Signale → Papiertrading): Die App sucht auf **allen Favoriten** (☆) nach Setups – im Zeitrahmen deines Handelsstils (Scalping 1m, Daytrade 15m, Swingtrade 4h), nach jeder geschlossenen Kerze. Bei einem Setup gibt es einen Alarm und – wenn Papiertrading an ist – einen Spielgeld-Trade.
+- **Favoriten-Scan** (Reiter Spielgeld): Die App sucht auf **allen Favoriten** (☆) nach Setups, nach jeder geschlossenen Kerze. Unter **„Automatisch handeln“** wählst du, welche Stile laufen – auch mehrere gleichzeitig: Scalping (1m), Daytrade (15m), Swingtrade (4h). Standard: Daytrade und Swingtrade. Je Coin und Stil gibt es höchstens eine automatische Position; bei OKX Demo höchstens eine je Coin. Bei einem Setup gibt es einen Alarm und – wenn Papiertrading an ist – einen Spielgeld-Trade.
 - **Im Hintergrund weiterlaufen** (Einstellungen Spielgeld & Alarm): Die App arbeitet dann weiter, auch wenn der Bildschirm aus ist, du sie wegwischst oder das Handy neu startest. Oben in den Benachrichtigungen steht „AMD Chart beobachtet den Markt“. Ausschalten über denselben Haken.
 - Für zuverlässigen Betrieb einmal **„Akku-Optimierung für die App ausschalten“** tippen. Bei Samsung, Xiaomi & Co. zusätzlich in den Akku-Einstellungen die App auf „Nicht einschränken“ stellen.
 
