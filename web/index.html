@@ -1010,7 +1010,24 @@ setTab(S.ptab);
 // ---------- Papiertrading (Spielgeld) + Alarm ----------
 const PPK='amdPaper',PPD={on:false,alarm:false,watch:false,fav:true,hot:true,hotN:5,start:1000,base:1000,bal:1000,risk:1,lev:10,fee:.06,open:[],hist:[],seen:[],peak:1000,mdd:0};
 let PP=Object.assign({},PPD);try{Object.assign(PP,JSON.parse(localStorage.getItem(PPK)||'{}'))}catch(e){}
-const ppSave=()=>{try{localStorage.setItem(PPK,JSON.stringify(PP))}catch(e){}};
+if(!Array.isArray(PP.hist))PP.hist=[];PP.hist.forEach((t,i)=>{if(!t.id)t.id='h'+(t.t1||0)+'_'+i});
+// Verlauf ohne Obergrenze: liegt in IndexedDB (viel Platz). localStorage hält nur Konto, offene Trades und Einstellungen.
+// Bis die Datenbank bereit ist (oder falls sie fehlt), bleibt der Verlauf wie bisher im localStorage.
+const HDB={db:null,ok:false,ready:null};
+function hdbOpen(){return HDB.ready||(HDB.ready=new Promise(res=>{try{const r=indexedDB.open('amdChart',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('hist'))r.result.createObjectStore('hist',{keyPath:'id'})};r.onsuccess=()=>{HDB.db=r.result;res(HDB.db)};r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}}))}
+const hdbDone=tx=>new Promise(res=>{tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)});
+function histPut(t){hdbOpen().then(db=>{if(db)try{db.transaction('hist','readwrite').objectStore('hist').put(t)}catch(e){}})}
+async function histLoad(){const db=await hdbOpen();if(!db)return;try{
+const all=await new Promise(res=>{const q=db.transaction('hist').objectStore('hist').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])});
+const inDb=new Set(all.map(t=>t.id)),tx=db.transaction('hist','readwrite'),os=tx.objectStore('hist');for(const t of PP.hist)if(!inDb.has(t.id))os.put(t);  // bisherigen Verlauf übernehmen
+if(!await hdbDone(tx))return;
+const mine=new Set(PP.hist.map(t=>t.id));PP.hist=PP.hist.concat(all.filter(t=>!mine.has(t.id))).sort((a,b)=>(b.t1||0)-(a.t1||0));
+HDB.ok=true;ppSave();if(typeof ppRender==='function')ppRender()}catch(e){}}
+function histClear(){hdbOpen().then(db=>{if(db)try{db.transaction('hist','readwrite').objectStore('hist').clear()}catch(e){}})}
+const ppSave=()=>{try{const o=Object.assign({},PP);if(HDB.ok)delete o.hist;localStorage.setItem(PPK,JSON.stringify(o))}catch(e){
+  // localStorage voll: Verlauf dort weglassen – er liegt in der Datenbank
+  if(HDB.db)try{const o=Object.assign({},PP);delete o.hist;localStorage.setItem(PPK,JSON.stringify(o))}catch(e2){}}};
+setTimeout(histLoad,0);
 const APP=window.AMDApp||null;
 const usd=v=>(v<0?'−':'')+Math.abs(v).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' $';
 const ppPct=v=>(v<0?'−':'+')+Math.abs(v).toLocaleString('de-DE',{maximumFractionDigits:1})+' %';
@@ -1042,7 +1059,7 @@ const p={id:newId(),ex:c.ex,sym:c.sym,tf:c.tf,style:S.style,fav:!!c.fav,hot:!!c.
 p.liq=liqOf(Object.assign({},p,{liq:undefined}));PP.open.push(p);ppSyncWatch();
 return(dir>0?'Long':'Short')+' eröffnet: '+usd(notional)+' Positionsgröße'}
 function ppClose(p,x,why){const fee=(p.notional+p.qty*x)*PP.fee/100,pnl=p.dir*(x-p.entry)*p.qty-fee,r=p.stop!=null?p.dir*(x-p.entry)/Math.abs(p.entry-p.stop):null;
-PP.bal+=pnl;PP.open=PP.open.filter(o=>o.id!==p.id);PP.hist.unshift(Object.assign({},p,{exit:x,t1:Date.now(),why,pnl,fee,r,roe:p.margin>0?pnl/p.margin*100:0}));if(PP.hist.length>500)PP.hist.length=500;
+PP.bal+=pnl;PP.open=PP.open.filter(o=>o.id!==p.id);{const h=Object.assign({},p,{exit:x,t1:Date.now(),why,pnl,fee,r,roe:p.margin>0?pnl/p.margin*100:0});delete h.px;delete h.chk;PP.hist.unshift(h);histPut(h)}
 PP.peak=Math.max(PP.peak,PP.bal);PP.mdd=Math.max(PP.mdd,(PP.peak-PP.bal)/PP.peak*100);ppSyncWatch();
 alarm((pnl>=0?'Gewinn: ':'Verlust: ')+coin(p.sym)+' '+(p.dir>0?'Long':'Short')+' geschlossen',why+' · '+usd(pnl)+(r!=null?' ('+rTxt(r)+')':'')+' · Konto '+usd(PP.bal),pnl>=0)}
 // Stop und Liquidation: was näher am Einstieg liegt, wird zuerst getroffen
@@ -1154,7 +1171,7 @@ $('ttPos').textContent='Positionen ('+PP.open.length+')';$('ttHist').textContent
 const sig=[tTab,S.ex,S.sym,PP.open.map(p=>p.id).join(','),PP.hist.length].join('|');
 if(sig!==tSig){tSig=sig;
 $('tList').innerHTML=PP.open.length?PP.open.slice().reverse().map(tCard).join(''):'<p class="empty">Keine offenen Positionen. Mit Long oder Short eröffnest du einen Trade zum aktuellen Kurs – beliebig viele, auch auf verschiedenen Coins und Börsen. Tippe eine Position an, um ihren Chart zu öffnen.</p>';
-$('tHistW').innerHTML=PP.hist.length?PP.hist.slice(0,50).map(tHistRow).join(''):'<p class="empty">Noch keine abgeschlossenen Trades.</p>';if(tTab==='stat')tStats()}
+$('tHistW').innerHTML=PP.hist.length?PP.hist.slice(0,50).map(tHistRow).join('')+(PP.hist.length>50?'<p class="snote">Hier die letzten 50 von '+PP.hist.length+' Trades. Alle sind gespeichert und fließen in die Auswertung ein; „Trades exportieren“ gibt alle aus.</p>':''):'<p class="empty">Noch keine abgeschlossenen Trades.</p>';if(tTab==='stat')tStats()}
 tLight()}
 function tab(t){tTab=t;$('tPosW').hidden=t!=='pos';$('tHistW').hidden=t!=='hist';$('tStatW').hidden=t!=='stat';$('ttPos').classList.toggle('on',t==='pos');$('ttHist').classList.toggle('on',t==='hist');$('ttStat').classList.toggle('on',t==='stat');tRender();if(t==='stat')tStats()}
 // ---------- Auswertung der abgeschlossenen Trades ----------
@@ -1205,7 +1222,7 @@ num('ppRisk','risk',.1,10);num('ppHotN','hotN',1,15);$('ppHotN').addEventListene
 $('ppWatch').addEventListener('change',()=>{PP.watch=$('ppWatch').checked;ppSave();ppSyncWatch()});
 $('ppBat').addEventListener('click',()=>{try{APP.battery()}catch(e){}});
 let armed=0;$('ppReset').addEventListener('click',()=>{if(Date.now()-armed>4000){armed=Date.now();$('ppReset').textContent='Wirklich zurücksetzen? Nochmal tippen';setTimeout(()=>{$('ppReset').textContent='Konto zurücksetzen'},4000);return}
-Object.assign(PP,{bal:PP.start,base:PP.start,peak:PP.start,mdd:0,open:[],hist:[]});armed=0;$('ppReset').textContent='Konto zurücksetzen';ppSave();recompute();ppRender()});
+Object.assign(PP,{bal:PP.start,base:PP.start,peak:PP.start,mdd:0,open:[],hist:[]});histClear();armed=0;$('ppReset').textContent='Konto zurücksetzen';ppSave();recompute();ppRender()});
 tInit();ppSyncWatch();ppRender()}
 ppInit();
 
