@@ -1130,7 +1130,7 @@ await new Promise(r=>setTimeout(r,300))}}
 finally{FS.busy=false;FS.t=Date.now();FS.err=err;if(ch)ppSave();ppRender();if(ch&&B.length)recompute()}}
 setInterval(favScan,30000);setTimeout(favScan,8000);
 // vom Android-Hintergrunddienst alle 20 s angestoßen (dort bremst Android die Zeitgeber der Seite)
-window.bgTick=()=>{ppWatch();favScan()};
+window.bgTick=()=>{ppWatch();favScan();if(OK.st.set&&PP.dest==='okx'&&Date.now()-OK.t>60e3)okPoll()};
 function ppEq(){const H=PP.hist.slice().reverse();let b=PP.base;const pts=[b];for(const t of H){b+=t.pnl;pts.push(b)}if(pts.length<2)return'';
 const mn=Math.min(...pts),mx=Math.max(...pts),W=300,Hh=56,sp=mx-mn||1,xy=pts.map((v,i)=>(i/(pts.length-1)*W).toFixed(1)+','+(Hh-4-(v-mn)/sp*(Hh-8)).toFixed(1)).join(' '),y0=(Hh-4-(PP.base-mn)/sp*(Hh-8)).toFixed(1);
 return'<svg class="ppeq" viewBox="0 0 '+W+' '+Hh+'" preserveAspectRatio="none" aria-label="Verlauf des Kontostands"><line x1="0" x2="'+W+'" y1="'+y0+'" y2="'+y0+'" stroke="var(--line)" stroke-dasharray="3 3"/><polyline fill="none" stroke="'+(pts[pts.length-1]>=PP.base?'var(--up)':'var(--down)')+'" stroke-width="2" vector-effect="non-scaling-stroke" points="'+xy+'"/></svg>'}
@@ -1195,7 +1195,7 @@ try{const [p,b]=await Promise.all([okReq('GET','/api/v5/account/positions'),okRe
 OK.busy=false;tRender();okRender()}
 setInterval(()=>{if(OK.st.set&&!document.hidden)okPoll()},5000);
 // automatische Setup-Trades an OKX Demo (Größe nach Risiko vom OKX-Kontostand, eine Position je Coin)
-async function okAuto(g,px,c){const base=okBase(c.sym);if(OK.pos.some(p=>String(p.instId).split('-')[0]===base))return'übersprungen – auf '+base+' ist bei OKX schon eine Position offen';
+async function okAuto(g,px,c){if(!OK.bal||Date.now()-OK.t>60e3)await okPoll();const base=okBase(c.sym);if(OK.pos.some(p=>String(p.instId).split('-')[0]===base))return'übersprungen – auf '+base+' ist bei OKX schon eine Position offen';
 const eq=+(OK.bal&&(OK.bal.totalEq||OK.bal.adjEq))||0;if(!(eq>0))return'übersprungen – OKX-Kontostand unbekannt (Verbindung prüfen)';
 const dist=Math.abs(px-g.stop);if(!(dist>0))return'übersprungen';const notional=Math.min(eq*PP.risk/100/dist*px,eq*PP.lev);
 try{const r=await okOpen({sym:c.sym,dir:g.dir,notional,lev:PP.lev,tp:String(g.target),sl:String(g.stop)});return'an OKX Demo gesendet: '+r.sz+' Kontrakte '+r.inst+' · '+usd(r.notional)}catch(e){return'OKX Demo: '+e.message}}
