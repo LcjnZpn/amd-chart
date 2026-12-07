@@ -1,0 +1,22 @@
+name: Kursdaten fuer Screenshots
+on: push
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kerzen laden
+        run: |
+          mkdir -p shotdata
+          for s in ONDOUSDT BTCUSDT SOLUSDT XRPUSDT ETHUSDT; do
+            for i in 1m 5m 15m 1h 4h 1d; do
+              curl -sf "https://data-api.binance.vision/api/v3/klines?symbol=$s&interval=$i&limit=1000" -o shotdata/${s}_$i.json || echo "fehlt $s $i"
+            done
+          done
+          ls -la shotdata
+      - name: Speichern
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add shotdata; git commit -m "Kursdaten" && git push origin HEAD:shot-data
