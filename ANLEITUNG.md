@@ -74,6 +74,8 @@ Die App holt Kurse von 18 Märkten: **Binance, Bybit, OKX, Bitget, Gate, MEXC, K
 
 ## Favoriten-Scan und Hintergrund (Android-App)
 
+- **Größe der Automatik-Trades:** Der Verlust am Stop **inklusive Gebühren** entspricht dem *Risiko pro Trade*. Der Hebel wird je Trade so gewählt, dass die Liquidation deutlich hinter dem Stop liegt (*Hebel maximal* ist nur die Obergrenze). Setups mit so engem Stop, dass die Gebühren über 25 % des Risikos fressen würden, werden übersprungen. Höchstens *Max. offene Auto-Trades* (Standard 3) laufen gleichzeitig. Über 2 % Risiko zeigt die App eine Warnung.
+- **Zeitlimit:** Endet die Haltedauer, während das Handy schläft, wird der Trade nachträglich zum Kurs am Zeitlimit geschlossen; Kerzen danach zählen nicht mehr.
 - **Favoriten-Scan** (Reiter Spielgeld): Die App sucht auf **allen Favoriten** (☆) nach Setups, nach jeder geschlossenen Kerze. Unter **„Automatisch handeln“** wählst du, welche Stile laufen – auch mehrere gleichzeitig: Scalping (1m), Daytrade (15m), Swingtrade (4h). Standard: Daytrade und Swingtrade. Je Coin und Stil gibt es höchstens eine automatische Position; bei OKX Demo höchstens eine je Coin. Bei einem Setup gibt es einen Alarm und – wenn Papiertrading an ist – einen Spielgeld-Trade.
 - **Im Hintergrund weiterlaufen** (Einstellungen Spielgeld & Alarm): Die App arbeitet dann weiter, auch wenn der Bildschirm aus ist, du sie wegwischst oder das Handy neu startest. Oben in den Benachrichtigungen steht „AMD Chart beobachtet den Markt“. Ausschalten über denselben Haken.
 - Für zuverlässigen Betrieb einmal **„Akku-Optimierung für die App ausschalten“** tippen. Bei Samsung, Xiaomi & Co. zusätzlich in den Akku-Einstellungen die App auf „Nicht einschränken“ stellen.
