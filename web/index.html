@@ -112,6 +112,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 .form .full{grid-column:1/-1}
 .form .warn{margin:0;padding:8px 10px;border-radius:8px;background:#fdecec;color:#a61b1b;font-size:13px;line-height:1.4}
+.price .scl{font-size:12px;font-weight:600;color:var(--mute);margin-left:2px}
 .ppst{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px;font-size:14px}.ppst span{color:var(--mute);margin-right:2px}.ppst button{height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 14px Inter,sans-serif}.ppst button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .pptg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:10px}.pptg .btn{width:100%}#ppHint{font-size:13px;margin-bottom:10px}.ppeq{display:block;width:100%;height:56px;margin:10px 0 4px}#ppCard h3{font:600 13px/1.3 Inter,sans-serif;color:var(--mute);margin:14px 0 4px}.pprow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.pprow small{color:var(--mute);font-size:12px}.ppr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;white-space:nowrap}.ppr .btn{height:34px;margin-top:4px;padding:0 10px;font-size:13px}.ppd{margin-top:8px}.ppd summary{min-height:40px}#ppCard [hidden]{display:none!important}#ppKv dd.up{color:var(--up)}#ppKv dd.dn{color:var(--down)}
 .up{color:var(--up)}.dn{color:var(--down)}
@@ -365,7 +366,10 @@ return{si,ei,lo,h,rows,up,dn,tot,max:tot[poc],poc,va:[a,z],pocP:lo+(poc+.5)*h,va
 
 // ---------- Chart ----------
 let vws=[],chart,cs,vs,priceLines=[],B=[],amd=null,pocs=null,vps=[],prec=2,ver=0,chg0=null,vpMode=false,lastRe=0;
-const fmt=x=>x==null||!isFinite(x)?'–':(+x).toLocaleString('de-DE',{minimumFractionDigits:prec,maximumFractionDigits:prec});
+// Coins mit vielen Nullen (z. B. PEPE): Preise werden je 1000 bzw. 1 Mio Coins angezeigt – intern rechnet die App mit echten Preisen
+const SCX=pr=>pr>=9?1e6:pr>=7?1e3:1,SCP=pr=>SCX(pr)>1?4:pr,sclTag=pr=>pr>=9?'×1 Mio':pr>=7?'×1000':'',coinX=(sym,pr)=>coin(sym)+(sclTag(pr)?' '+sclTag(pr):'');
+const pxS=(x,pr)=>x==null||!isFinite(x)?'–':(+x*SCX(pr)).toLocaleString('de-DE',{minimumFractionDigits:SCP(pr),maximumFractionDigits:SCP(pr)});
+const fmt=x=>pxS(x,prec);
 function makeChart(){
 const LC=window.LightweightCharts;if(!LC){$('msg').textContent='Die Chart-Bibliothek konnte nicht geladen werden. Bitte Internetverbindung prüfen und neu laden.';return false}
 chart=LC.createChart($('chart'),{autoSize:true,layout:{background:{type:'solid',color:'rgba(0,0,0,0)'},textColor:C.ink,fontFamily:'Inter,system-ui,sans-serif'},grid:{vertLines:{color:C.grid},horzLines:{color:C.grid}},rightPriceScale:{borderColor:C.grid,minimumWidth:matchMedia('(max-width:600px)').matches?74:96},timeScale:{borderColor:C.grid,timeVisible:true,secondsVisible:false,rightOffset:8,tickMarkFormatter:(t,type)=>{const d=new Date(t*1000);return type<2?d.toLocaleDateString('de-DE',{month:'short',year:type===0?'numeric':undefined}):type===2?d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):d.toLocaleTimeString('de-DE',type===4?{hour:'2-digit',minute:'2-digit',second:'2-digit'}:{hour:'2-digit',minute:'2-digit'})}},localization:{locale:'de-DE',timeFormatter:t=>new Date(t*1000).toLocaleString('de-DE',Object.assign({weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'},isSec(S.tf)?{second:'2-digit'}:{}))},crosshair:{mode:0},handleScale:{axisPressedMouseMove:{time:true,price:true},axisDoubleClickReset:{time:true,price:true},mouseWheel:true,pinch:true},handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:true}});
@@ -607,7 +611,7 @@ async function load(){
 const id=++loadId,sym=S.sym,tf=S.tf,ex=EX[S.ex];$('msg').textContent='Lade '+sym+' von '+ex.n+' …';$('dot').className='dot';if(stopLive){stopLive();stopLive=null}if(heatStop){heatStop();heatStop=null}
 B=[];amd=null;pocs=null;vps=[];for(const x of priceLines)cs.removePriceLine(x.pl);priceLines=[];cs.setMarkers([]);cs.setData([]);vs.setData([]);ver++;
 try{chart.applyOptions({timeScale:{secondsVisible:isSec(tf)}});const bars=await(isSec(tf)?secHist(S.ex,sym,tf,DEPTH[tf]):ex.hist(sym,tf,DEPTH[tf]||1000));if(id!==loadId)return;if(!bars.length)throw new Error('Keine Daten');
-B=bars;prec=precFor(B[B.length-1].c);cs.applyOptions({priceFormat:{type:'price',precision:prec,minMove:Math.pow(10,-prec)}});
+B=bars;prec=precFor(B[B.length-1].c);cs.applyOptions({priceFormat:SCX(prec)>1?{type:'custom',minMove:Math.pow(10,-prec),formatter:x=>pxS(x,prec)}:{type:'price',precision:prec,minMove:Math.pow(10,-prec)}});
 cs.setData(B.map(cd));vs.setData(B.map(vd));resetView();
 $('msg').textContent='';recompute();stopLive=(isSec(tf)?secLive(S.ex,sym,tf):ex.live(sym,tf))(onLive,on=>{if(id===loadId)$('dot').className='dot'+(on?' live':'')});
 heatStart();ankerLoad(id);
@@ -633,7 +637,7 @@ if(yPin){const h=yH*vz/yV,a=zc-h,b=zc+h;stR={a,b};return{priceRange:{minValue:a,
 if(vz!==1&&B.length){const lc=B[B.length-1].c;if(zc===null)zc=lc;if(lc<zc-h*.85||lc>zc+h*.85){zc=lc;stR=null}m=zc}a=m-h;b=m+h;
 if(stR){const sp=stR.b-stR.a;if(a>=stR.a&&b<=stR.b&&(b-a)>=sp*.75){a=stR.a;b=stR.b}else{const pad=(b-a)*.04;if(a<stR.a||(b-a)<sp*.75)a-=pad;if(b>stR.b||(b-a)<sp*.75)b+=pad}}
 stR={a,b};return{priceRange:{minValue:a,maxValue:b},margins:r.margins}}
-function showPrice(){if(!B.length)return;const p=B[B.length-1].c;$('last').textContent=fmt(p);document.title=fmt(p)+' '+S.sym+' · AMD';if(chg0){const c=(p/chg0-1)*100;$('chg').textContent=(c>=0?'+':'')+c.toFixed(2).replace('.',',')+' % 24h';$('chg').className='chg '+(c>=0?'up':'dn')}else $('chg').textContent=''}
+function showPrice(){if(!B.length)return;const p=B[B.length-1].c;$('last').innerHTML=fmt(p)+(sclTag(prec)?'<small class="scl"> '+sclTag(prec)+'</small>':'');document.title=fmt(p)+' '+S.sym+' · AMD';if(chg0){const c=(p/chg0-1)*100;$('chg').textContent=(c>=0?'+':'')+c.toFixed(2).replace('.',',')+' % 24h';$('chg').className='chg '+(c>=0?'up':'dn')}else $('chg').textContent=''}
 
 // ---------- Berechnen & anzeigen ----------
 function recompute(){if(!B.length||!cs)return;lastRe=Date.now();const c=cfg();
@@ -1068,7 +1072,7 @@ const levOf=p=>p.lev||(p.margin>0?p.notional/p.margin:PP.lev);
 function liqOf(p){if(p.liq!==undefined)return p.liq;const L=levOf(p),x=p.dir>0?p.entry*(1-1/L+MMR):p.entry*(1+1/L-MMR);return x>0?x:null}
 const uPnl=p=>p.dir*((p.px||p.entry)-p.entry)*p.qty;
 const pnlTxt=v=>(v>=0?'+':'')+usd(v);
-const fmtN=(x,pr)=>x==null||!isFinite(x)?'–':(+x).toLocaleString('de-DE',{minimumFractionDigits:pr,maximumFractionDigits:pr});
+const fmtN=(x,pr)=>pxS(x,pr);
 const prOf=p=>p.prec||precFor(p.entry);
 const ppUsed=()=>PP.open.reduce((s,p)=>s+p.margin,0);
 const ppFree=()=>Math.max(0,PP.bal-ppUsed());
@@ -1108,7 +1112,7 @@ const R=st===S.style?SU:(S.setup?scanBars(B,st):null);if(!R||!R.sigs.length)retu
 const g=R.sigs[R.sigs.length-1],n=B.length,iv=IVMS[S.tf];if(g.i!==n-2)return;const bm=B[g.i].ms,age=Date.now()-(bm+iv);if(age>Math.max(iv,15e3)||age<-iv)return;
 const key=[S.ex,S.sym,S.tf,st,bm,g.dir].join('|');if(PP.seen.includes(key))return;PP.seen.push(key);if(PP.seen.length>300)PP.seen=PP.seen.slice(-300);
 const info=PP.on?(PP.dest==='okx'&&OK.st.set?'wird an OKX Demo gesendet':ppOpen(g,B[n-1].c,{ex:S.ex,sym:S.sym,tf:S.tf,st})):'';if(PP.on&&PP.dest==='okx'&&OK.st.set)okAuto(g,B[n-1].c,{sym:S.sym,tf:S.tf,st}).then(m=>alarm('OKX Demo · '+coin(S.sym),m,g.dir>0));
-alarm((g.dir>0?'LONG':'SHORT')+'-Setup '+coin(S.sym)+' '+S.tf+' ('+N+') · '+exS(S.ex),g.score+' Punkte · Entry '+fmt(g.entry)+' · Stop '+fmt(g.stop)+' · Ziel '+fmt(g.target)+(info?'\nPapiertrading: '+info:''),g.dir>0);
+alarm((g.dir>0?'LONG':'SHORT')+'-Setup '+coinX(S.sym,prec)+' '+S.tf+' ('+N+') · '+exS(S.ex),g.score+' Punkte · Entry '+fmt(g.entry)+' · Stop '+fmt(g.stop)+' · Ziel '+fmt(g.target)+(info?'\nPapiertrading: '+info:''),g.dir>0);
 ppSave();ppRender()}
 // Positionen der anderen Coins: alle 10 Sekunden 1-Minuten-Kerzen seit der letzten Prüfung holen (je Coin nur ein Abruf)
 let ppBusy=false;async function ppWatch(){if(ppBusy)return;const oth=PP.open.filter(p=>p.ex!==S.ex||p.sym!==S.sym);if(!oth.length)return;ppBusy=true;let ch=false;
@@ -1142,7 +1146,7 @@ FS.last[k]=cur;const R=scanBars(bars,st),n=bars.length,g=R&&R.sigs.length?R.sigs
 if(g&&g.i===n-2&&Date.now()-(bars[g.i].ms+iv)<=Math.max(iv,15e3)){const key=[f.ex,f.sym,tf,st,bars[g.i].ms,g.dir].join('|');
 if(!PP.seen.includes(key)){PP.seen.push(key);if(PP.seen.length>300)PP.seen=PP.seen.slice(-300);const pr=precFor(g.entry),fm=x=>fmtN(x,pr);
 const toOkx=PP.on&&PP.dest==='okx'&&OK.st.set,info=PP.on?(toOkx?'wird an OKX Demo gesendet':ppOpen(g,bars[n-1].c,{ex:f.ex,sym:f.sym,tf,st,fav:!!f.fav,hot:!!f.hot})):'';ch=true;if(toOkx)okAuto(g,bars[n-1].c,{sym:f.sym,fav:!!f.fav,hot:!!f.hot,tf,st}).then(m=>alarm('OKX Demo · '+coin(f.sym),m,g.dir>0));
-alarm((g.dir>0?'LONG':'SHORT')+'-Setup '+coin(f.sym)+' '+tf+' ('+N+') · '+exS(f.ex)+(f.hot?' (heißer Coin)':' (Favorit)'),g.score+' Punkte · Entry '+fm(g.entry)+' · Stop '+fm(g.stop)+' · Ziel '+fm(g.target)+(info?'\nPapiertrading: '+info:''),g.dir>0)}}
+alarm((g.dir>0?'LONG':'SHORT')+'-Setup '+coinX(f.sym,pr)+' '+tf+' ('+N+') · '+exS(f.ex)+(f.hot?' (heißer Coin)':' (Favorit)'),g.score+' Punkte · Entry '+fm(g.entry)+' · Stop '+fm(g.stop)+' · Ziel '+fm(g.target)+(info?'\nPapiertrading: '+info:''),g.dir>0)}}
 await new Promise(r=>setTimeout(r,300))}}}
 finally{FS.busy=false;FS.t=Date.now();FS.err=err;if(ch)ppSave();ppRender();if(ch&&B.length)recompute()}}
 setInterval(favScan,30000);setTimeout(favScan,8000);
@@ -1174,6 +1178,7 @@ function tInfo(){if(Date.now()<tMsgT)return;const el=$('tInfo');el.className='';
 if(!B.length){el.textContent='Sobald der Chart geladen ist, eröffnest du hier Trades zum aktuellen Kurs.';return}
 const mar=parseFloat(String($('tMar').value).replace(',','.'))||0,lev=Math.round(+$('tLev').value)||1;
 el.textContent=(PP.tdest==='okx'&&OK.st.set?'Market-Order an OKX Demo · ':'')+'Order zum aktuellen Kurs '+fmt(B[B.length-1].c)+' · '+coin(S.sym)+' · '+exS(S.ex)+' · Positionsgröße '+usd(mar*lev)}
+const tIn=(v,px)=>{const t=String(v||'').trim().replace(/\s/g,'').replace(',','.');if(!t||/%$/.test(t))return t;const n=parseFloat(t);return isFinite(n)?String(n/SCX(precFor(px))):t};
 function tParse(v,px,dir,kind){v=String(v||'').trim().replace(/\s/g,'').replace(',','.');if(!v)return null;const pct=/%$/.test(v),n=parseFloat(v);if(!isFinite(n)||n<=0)return NaN;if(!pct)return n;return px*(1+(kind==='tp'?dir:-dir)*n/100)}
 // ---------- OKX Demo-Handel (nur Android-App; Schlüssel und Signatur liegen im nativen Teil) ----------
 const OK={can:!!(APP&&APP.okxReq),st:{set:false},inst:null,instT:0,cfg:null,pos:[],bal:null,err:'',t:0,busy:false,id:0,cb:{}};
@@ -1246,18 +1251,19 @@ $('okDest').checked=PP.dest==='okx'}}
 function okAvail(){const b=OK.bal;return b&&b.details&&b.details.length?b.details.reduce((s,d)=>s+(+d.availEq||+d.availBal||0)*(+d.eqUsd&&+d.eq?(+d.eqUsd/+d.eq):1),0):null}
 function okAccTxt(){if(!OK.bal)return'OKX Demo '+(OK.err?'<span class="dn">'+esc(OK.err)+'</span>':'wird geladen …');const u=OK.pos.reduce((s,p)=>s+(+p.upl||0),0),av=okAvail();
 return'OKX Demo <b>'+usd(+OK.bal.totalEq||0)+'</b>'+(OK.pos.length?' · offen <b class="'+(u>=0?'up':'dn')+'">'+pnlTxt(u)+'</b>':'')+(av!=null?' · verfügbar '+usd(av):'')}
+const okF=x=>x==null||x===''||!isFinite(+x)?'–':fmtN(+x,precFor(+x));
 function okCard(p){const base=String(p.instId).split('-')[0],dir=okDir(p),k=p.instId+'|'+p.posSide,cur=okBase(S.sym)===base,tp=p.closeOrderAlgo&&p.closeOrderAlgo[0];
-return'<div class="tpos okx'+(cur?' cur':'')+'" data-okx="'+esc(k)+'" role="button" tabindex="0" aria-label="Chart von '+esc(base)+' öffnen"><div class="trow1"><div><span class="tc">'+esc(base)+'</span><span class="tbadge '+(dir>0?'L':'S')+'">'+(dir>0?'Long':'Short')+' '+esc(p.lever||'')+'x</span><small>OKX Demo · '+esc(p.instId)+' · '+(p.mgnMode==='isolated'?'isoliert':'Cross')+'</small></div><button class="btn" type="button" data-okclose="'+esc(k)+'">Schließen</button></div>'+
-'<div class="tpnl"><div><small>PnL</small><b data-f="pnl"></b></div><div><small>ROE</small><b data-f="roe"></b></div></div><div class="tgrid"><div><small>Größe</small><span data-f="sz"></span></div><div><small>Einstieg</small><span>'+esc(p.avgPx||'–')+'</span></div><div><small>Aktuell</small><span data-f="px"></span></div><div><small>Liq.</small><span data-f="liq"></span></div>'+
-'<div><small>Kontrakte</small><span>'+esc(String(Math.abs(+p.pos)))+'</span></div><div><small>TP</small><span class="up">'+esc(tp&&tp.tpTriggerPx||'–')+'</span></div><div><small>SL</small><span class="dn">'+esc(tp&&tp.slTriggerPx||'–')+'</span></div><div><small>Seit</small><span>'+esc(p.cTime?dt(+p.cTime):'–')+'</span></div></div></div>'}
+return'<div class="tpos okx'+(cur?' cur':'')+'" data-okx="'+esc(k)+'" role="button" tabindex="0" aria-label="Chart von '+esc(base)+' öffnen"><div class="trow1"><div><span class="tc">'+esc(base+(sclTag(precFor(+p.avgPx))?' '+sclTag(precFor(+p.avgPx)):''))+'</span><span class="tbadge '+(dir>0?'L':'S')+'">'+(dir>0?'Long':'Short')+' '+esc(p.lever||'')+'x</span><small>OKX Demo · '+esc(p.instId)+' · '+(p.mgnMode==='isolated'?'isoliert':'Cross')+'</small></div><button class="btn" type="button" data-okclose="'+esc(k)+'">Schließen</button></div>'+
+'<div class="tpnl"><div><small>PnL</small><b data-f="pnl"></b></div><div><small>ROE</small><b data-f="roe"></b></div></div><div class="tgrid"><div><small>Größe</small><span data-f="sz"></span></div><div><small>Einstieg</small><span>'+okF(p.avgPx)+'</span></div><div><small>Aktuell</small><span data-f="px"></span></div><div><small>Liq.</small><span data-f="liq"></span></div>'+
+'<div><small>Kontrakte</small><span>'+esc(String(Math.abs(+p.pos)))+'</span></div><div><small>TP</small><span class="up">'+okF(tp&&tp.tpTriggerPx)+'</span></div><div><small>SL</small><span class="dn">'+okF(tp&&tp.slTriggerPx)+'</span></div><div><small>Seit</small><span>'+esc(p.cTime?dt(+p.cTime):'–')+'</span></div></div></div>'}
 function tOpen(dir){if(PP.tdest==='okx'&&OK.st.set){const mar=parseFloat(String($('tMar').value).replace(',','.')),lev=Math.round(parseFloat($('tLev').value));
 if(!(mar>0))return tMsg('Bitte einen Einsatz eingeben.','err');if(!(lev>=1&&lev<=125))return tMsg('Hebel bitte zwischen 1 und 125.','err');
-tMsg('Sende Order an OKX Demo …','');okOpen({sym:S.sym,dir,notional:mar*lev,lev,tp:$('tTp').value,sl:$('tSl').value,meta:{man:true,tf:S.tf}}).then(r=>{tMsg((dir>0?'Long ':'Short ')+r.base+' '+r.lev+'x bei OKX Demo: '+r.sz+' Kontrakte ('+r.inst+') · '+usd(r.notional)+(r.mode==='cross'?' · Cross-Margin':''),'ok');$('tTp').value='';$('tSl').value=''}).catch(e=>tMsg('OKX Demo: '+e.message,'err'));return}
+tMsg('Sende Order an OKX Demo …','');okOpen({sym:S.sym,dir,notional:mar*lev,lev,tp:B.length?tIn($('tTp').value,B[B.length-1].c):$('tTp').value,sl:B.length?tIn($('tSl').value,B[B.length-1].c):$('tSl').value,meta:{man:true,tf:S.tf}}).then(r=>{tMsg((dir>0?'Long ':'Short ')+r.base+' '+r.lev+'x bei OKX Demo: '+r.sz+' Kontrakte ('+r.inst+') · '+usd(r.notional)+(r.mode==='cross'?' · Cross-Margin':''),'ok');$('tTp').value='';$('tSl').value=''}).catch(e=>tMsg('OKX Demo: '+e.message,'err'));return}
 if(!B.length)return tMsg('Der Chart ist noch nicht geladen.','err');
 const px=B[B.length-1].c,mar=parseFloat(String($('tMar').value).replace(',','.')),lev=Math.round(parseFloat($('tLev').value));
 if(!(mar>0))return tMsg('Bitte einen Einsatz eingeben.','err');if(!(lev>=1&&lev<=125))return tMsg('Hebel bitte zwischen 1 und 125.','err');
 const free=ppFree();if(mar>free+1e-9)return tMsg('Nicht genug freies Spielgeld – frei sind '+usd(free)+'.','err');
-const tp=tParse($('tTp').value,px,dir,'tp'),sl=tParse($('tSl').value,px,dir,'sl');
+const tp=tParse(tIn($('tTp').value,px),px,dir,'tp'),sl=tParse(tIn($('tSl').value,px),px,dir,'sl');
 if(Number.isNaN(tp)||Number.isNaN(sl))return tMsg('TP / SL: einen Preis (z. B. '+fmt(px)+') oder Prozent (z. B. 2 %) eingeben – oder leer lassen.','err');
 if(tp!=null&&(dir>0?tp<=px:tp>=px))return tMsg('Take-Profit muss bei '+(dir>0?'Long über':'Short unter')+' dem Kurs '+fmt(px)+' liegen.','err');
 if(sl!=null&&(dir>0?sl>=px:sl<=px))return tMsg('Stop-Loss muss bei '+(dir>0?'Long unter':'Short über')+' dem Kurs '+fmt(px)+' liegen.','err');
@@ -1267,20 +1273,20 @@ p.liq=liqOf(Object.assign({},p,{liq:undefined}));
 const L=p.liq;if(L&&sl!=null&&(dir>0?sl<L:sl>L))tMsg((dir>0?'Long':'Short')+' eröffnet – Achtung: die Liquidation ('+fmt(L)+') kommt vor deinem Stop.','err');
 else tMsg((dir>0?'Long ':'Short ')+coin(S.sym)+' '+lev+'x eröffnet zu '+fmt(px)+' · Positionsgröße '+usd(notional),'ok');
 PP.open.push(p);PP.tm=mar;PP.tl=lev;$('tTp').value='';$('tSl').value='';ppSave();ppSyncWatch();tab('pos');recompute();ppRender()}
-function tCard(p){const pr=prOf(p),L=liqOf(p),cur=p.ex===S.ex&&p.sym===S.sym,c=coin(p.sym);
+function tCard(p){const pr=prOf(p),L=liqOf(p),cur=p.ex===S.ex&&p.sym===S.sym,c=coinX(p.sym,pr);
 return'<div class="tpos'+(cur?' cur':'')+'" data-open="'+p.id+'" role="button" tabindex="0" aria-label="Chart von '+esc(c)+' öffnen">'+
 '<div class="trow1"><div><span class="tc">'+esc(c)+'</span><span class="tbadge '+(p.dir>0?'L':'S')+'">'+(p.dir>0?'Long':'Short')+' '+Math.round(levOf(p))+'x</span><small>'+esc(exS(p.ex))+' · '+(p.man?'eigener Trade':((STYLES[p.style||styOfTf(p.tf)]||{n:'Setup'}).n)+' '+esc(p.tf)+(p.hot?' · heiß':p.fav?' · Favorit':''))+(cur?' · im Chart':'')+'</small></div><button class="btn" type="button" data-close="'+p.id+'">Schließen</button></div>'+
 '<div class="tpnl"><div><small>PnL</small><b data-f="pnl"></b></div><div><small>ROE</small><b data-f="roe"></b></div></div>'+
 '<div class="tgrid"><div><small>Größe</small><span>'+usd(p.notional)+'</span></div><div><small>Einstieg</small><span>'+fmtN(p.entry,pr)+'</span></div><div><small>Aktuell</small><span data-f="px"></span></div><div><small>Liq.</small><span>'+(L>0?fmtN(L,pr):'–')+'</span></div>'+
 '<div><small>Einsatz</small><span>'+usd(p.margin)+'</span></div><div><small>TP</small><span class="up">'+(p.target!=null?fmtN(p.target,pr):'–')+'</span></div><div><small>SL</small><span class="dn">'+(p.stop!=null?fmtN(p.stop,pr):'–')+'</span></div><div><small>Seit</small><span>'+esc(dt(p.t0))+'</span></div></div></div>'}
-function tHistRow(t,i){const pr=prOf(t);return'<div class="throw" data-h="'+i+'" role="button" tabindex="0"><div><b class="'+(t.dir>0?'up':'dn')+'">'+(t.dir>0?'Long':'Short')+' '+Math.round(levOf(t))+'x</b> <b>'+esc(coin(t.sym))+'</b> <small>'+(t.okx?'OKX Demo':esc(exS(t.ex)))+'</small><br><small>'+esc(dt(t.t1))+' · '+esc(t.why)+'<br>'+fmtN(t.entry,pr)+' → '+fmtN(t.exit,pr)+'</small></div><div class="ppr"><b class="'+(t.pnl>=0?'up':'dn')+'">'+pnlTxt(t.pnl)+'</b><small>'+(t.roe!=null?ppPct(t.roe):t.r!=null?rTxt(t.r):'')+'</small></div></div>'}
+function tHistRow(t,i){const pr=prOf(t);return'<div class="throw" data-h="'+i+'" role="button" tabindex="0"><div><b class="'+(t.dir>0?'up':'dn')+'">'+(t.dir>0?'Long':'Short')+' '+Math.round(levOf(t))+'x</b> <b>'+esc(coinX(t.sym,pr))+'</b> <small>'+(t.okx?'OKX Demo':esc(exS(t.ex)))+'</small><br><small>'+esc(dt(t.t1))+' · '+esc(t.why)+'<br>'+fmtN(t.entry,pr)+' → '+fmtN(t.exit,pr)+'</small></div><div class="ppr"><b class="'+(t.pnl>=0?'up':'dn')+'">'+pnlTxt(t.pnl)+'</b><small>'+(t.roe!=null?ppPct(t.roe):t.r!=null?rTxt(t.r):'')+'</small></div></div>'}
 // nur Zahlen aktualisieren, damit Antippen nicht durch ständiges Neuzeichnen verloren geht
 function tLight(){const unr=PP.open.reduce((s,p)=>s+uPnl(p),0);
 $('tAcc').innerHTML='Spielgeld <b>'+usd(PP.bal+unr)+'</b>'+(PP.open.length?' · offen <b class="'+(unr>=0?'up':'dn')+'">'+pnlTxt(unr)+'</b>':'')+' · frei '+usd(ppFree())+(OK.st.set?'<br>'+okAccTxt():'');
 for(const el of $('tList').querySelectorAll('[data-open]')){const p=PP.open.find(o=>o.id===el.dataset.open);if(!p)continue;const u=uPnl(p),roe=p.margin>0?u/p.margin*100:0,f=k=>el.querySelector('[data-f="'+k+'"]');
 f('pnl').textContent=pnlTxt(u);f('pnl').className=u>=0?'up':'dn';f('roe').textContent=ppPct(roe);f('roe').className=roe>=0?'up':'dn';f('px').textContent=fmtN(p.px||p.entry,prOf(p))}
 for(const el of $('tList').querySelectorAll('[data-okx]')){const p=OK.pos.find(o=>o.instId+'|'+o.posSide===el.dataset.okx);if(!p)continue;const u=+p.upl||0,roe=(+p.uplRatio||0)*100,f=k=>el.querySelector('[data-f="'+k+'"]');
-f('pnl').textContent=pnlTxt(u);f('pnl').className=u>=0?'up':'dn';f('roe').textContent=ppPct(roe);f('roe').className=roe>=0?'up':'dn';f('px').textContent=p.markPx||p.last||'–';f('liq').textContent=p.liqPx||'–';f('sz').textContent=p.notionalUsd?usd(+p.notionalUsd):'–'}
+f('pnl').textContent=pnlTxt(u);f('pnl').className=u>=0?'up':'dn';f('roe').textContent=ppPct(roe);f('roe').className=roe>=0?'up':'dn';{const pr=precFor(+p.avgPx||+p.markPx);f('px').textContent=p.markPx||p.last?fmtN(+(p.markPx||p.last),pr):'–';f('liq').textContent=+p.liqPx?fmtN(+p.liqPx,pr):'–'}f('sz').textContent=p.notionalUsd?usd(+p.notionalUsd):'–'}
 tInfo()}
 function tRender(){if(!$('trades'))return;
 $('ttPos').textContent='Positionen ('+PP.open.length+')';$('ttHist').textContent='Verlauf ('+PP.hist.length+')';
