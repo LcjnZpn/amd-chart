@@ -366,8 +366,8 @@ return{si,ei,lo,h,rows,up,dn,tot,max:tot[poc],poc,va:[a,z],pocP:lo+(poc+.5)*h,va
 
 // ---------- Chart ----------
 let vws=[],chart,cs,vs,priceLines=[],B=[],amd=null,pocs=null,vps=[],prec=2,ver=0,chg0=null,vpMode=false,lastRe=0;
-// Coins mit vielen Nullen (z. B. PEPE): Preise werden je 1000 bzw. 1 Mio Coins angezeigt – intern rechnet die App mit echten Preisen
-const SCX=pr=>pr>=9?1e6:pr>=7?1e3:1,SCP=pr=>SCX(pr)>1?4:pr,sclTag=pr=>pr>=9?'×1 Mio':pr>=7?'×1000':'',coinX=(sym,pr)=>coin(sym)+(sclTag(pr)?' '+sclTag(pr):'');
+// Coins mit vielen Nullen (z. B. PEPE): 3 Nullen gestrichen, Preise je 1000 Coins (Name z. B. PEPE1000) – intern rechnet die App mit echten Preisen
+const SCX=pr=>pr>=7?1e3:1,SCP=pr=>SCX(pr)>1?pr-2:pr,sclTag=pr=>pr>=7?'×1000':'',coinX=(sym,pr)=>coin(sym)+(pr>=7?'1000':'');
 const pxS=(x,pr)=>x==null||!isFinite(x)?'–':(+x*SCX(pr)).toLocaleString('de-DE',{minimumFractionDigits:SCP(pr),maximumFractionDigits:SCP(pr)});
 const fmt=x=>pxS(x,prec);
 function makeChart(){
@@ -1253,7 +1253,7 @@ function okAccTxt(){if(!OK.bal)return'OKX Demo '+(OK.err?'<span class="dn">'+esc
 return'OKX Demo <b>'+usd(+OK.bal.totalEq||0)+'</b>'+(OK.pos.length?' · offen <b class="'+(u>=0?'up':'dn')+'">'+pnlTxt(u)+'</b>':'')+(av!=null?' · verfügbar '+usd(av):'')}
 const okF=x=>x==null||x===''||!isFinite(+x)?'–':fmtN(+x,precFor(+x));
 function okCard(p){const base=String(p.instId).split('-')[0],dir=okDir(p),k=p.instId+'|'+p.posSide,cur=okBase(S.sym)===base,tp=p.closeOrderAlgo&&p.closeOrderAlgo[0];
-return'<div class="tpos okx'+(cur?' cur':'')+'" data-okx="'+esc(k)+'" role="button" tabindex="0" aria-label="Chart von '+esc(base)+' öffnen"><div class="trow1"><div><span class="tc">'+esc(base+(sclTag(precFor(+p.avgPx))?' '+sclTag(precFor(+p.avgPx)):''))+'</span><span class="tbadge '+(dir>0?'L':'S')+'">'+(dir>0?'Long':'Short')+' '+esc(p.lever||'')+'x</span><small>OKX Demo · '+esc(p.instId)+' · '+(p.mgnMode==='isolated'?'isoliert':'Cross')+'</small></div><button class="btn" type="button" data-okclose="'+esc(k)+'">Schließen</button></div>'+
+return'<div class="tpos okx'+(cur?' cur':'')+'" data-okx="'+esc(k)+'" role="button" tabindex="0" aria-label="Chart von '+esc(base)+' öffnen"><div class="trow1"><div><span class="tc">'+esc(base+(sclTag(precFor(+p.avgPx))?'1000':''))+'</span><span class="tbadge '+(dir>0?'L':'S')+'">'+(dir>0?'Long':'Short')+' '+esc(p.lever||'')+'x</span><small>OKX Demo · '+esc(p.instId)+' · '+(p.mgnMode==='isolated'?'isoliert':'Cross')+'</small></div><button class="btn" type="button" data-okclose="'+esc(k)+'">Schließen</button></div>'+
 '<div class="tpnl"><div><small>PnL</small><b data-f="pnl"></b></div><div><small>ROE</small><b data-f="roe"></b></div></div><div class="tgrid"><div><small>Größe</small><span data-f="sz"></span></div><div><small>Einstieg</small><span>'+okF(p.avgPx)+'</span></div><div><small>Aktuell</small><span data-f="px"></span></div><div><small>Liq.</small><span data-f="liq"></span></div>'+
 '<div><small>Kontrakte</small><span>'+esc(String(Math.abs(+p.pos)))+'</span></div><div><small>TP</small><span class="up">'+okF(tp&&tp.tpTriggerPx)+'</span></div><div><small>SL</small><span class="dn">'+okF(tp&&tp.slTriggerPx)+'</span></div><div><small>Seit</small><span>'+esc(p.cTime?dt(+p.cTime):'–')+'</span></div></div></div>'}
 function tOpen(dir){if(PP.tdest==='okx'&&OK.st.set){const mar=parseFloat(String($('tMar').value).replace(',','.')),lev=Math.round(parseFloat($('tLev').value));
