@@ -1083,11 +1083,13 @@ const lev=Math.max(1,Math.min(PP.lev,Math.floor(1/(1.5*d+MMR))));
 let notional=eq*PP.risk/100/(d+fr),capped=false;if(notional>free*lev){notional=free*lev;capped=true}
 return{notional,qty:notional/px,lev,capped}}
 const autoOpenN=()=>PP.open.filter(p=>!p.man).length;
+// Ist der Kurs seit dem Setup schon Richtung Ziel gelaufen, lohnt der Einstieg nicht mehr (Chance kleiner als Risiko)
+const rrSkip=(px,g)=>{const rk=Math.abs(px-g.stop),rw=g.dir>0?g.target-px:px-g.target,rr=rk>0?rw/rk:0;return rr<1?'übersprungen – Kurs ist seit dem Setup schon Richtung Ziel gelaufen (Chance/Risiko nur '+Math.max(0,rr).toFixed(1).replace('.',',')+')':''};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function ppOpen(g,px,c){c=c||{ex:S.ex,sym:S.sym,tf:S.tf};const st=c.st||S.style;
 if(PP.open.some(p=>!p.man&&p.ex===c.ex&&p.sym===c.sym&&(p.style||styOfTf(p.tf))===st))return'übersprungen – auf '+coin(c.sym)+' läuft schon eine '+STYLES[st].n+'-Position';
 const dir=g.dir;if(dir>0?(px<=g.stop||px>=g.target):(px>=g.stop||px<=g.target))return'übersprungen – Kurs ist schon zu weit gelaufen';
-if(autoOpenN()>=PP.maxOpen)return'übersprungen – schon '+autoOpenN()+' Automatik-Trades offen (Maximum '+PP.maxOpen+')';
+if(autoOpenN()>=PP.maxOpen)return'übersprungen – schon '+autoOpenN()+' Automatik-Trades offen (Maximum '+PP.maxOpen+')';{const sk=rrSkip(px,g);if(sk)return sk}
 const pl=riskPlan(px,g.stop,PP.bal,ppFree());if(pl.err)return pl.err;const notional=pl.notional,qty=pl.qty;if(notional<5)return'übersprungen – kein freies Spielgeld';
 const p={id:newId(),ex:c.ex,sym:c.sym,tf:c.tf,style:st,fav:!!c.fav,hot:!!c.hot,dir,entry:px,stop:g.stop,target:g.target,qty,notional,margin:notional/pl.lev,lev:pl.lev,prec:precFor(px),t0:Date.now(),until:Date.now()+g.hz*IVMS[c.tf],score:g.score,reasons:g.reasons.slice(0,6),px};
 p.liq=liqOf(Object.assign({},p,{liq:undefined}));PP.open.push(p);ppSyncWatch();
@@ -1234,7 +1236,7 @@ setInterval(()=>{if(OK.st.set&&!document.hidden)okPoll()},5000);
 // automatische Setup-Trades an OKX Demo (Größe nach Risiko vom OKX-Kontostand, eine Position je Coin)
 async function okAuto(g,px,c){if(!OK.bal||Date.now()-OK.t>60e3)await okPoll();const base=okBase(c.sym);if(OK.pos.some(p=>String(p.instId).split('-')[0]===base))return'übersprungen – auf '+base+' ist bei OKX schon eine Position offen';
 const eq=+(OK.bal&&(OK.bal.totalEq||OK.bal.adjEq))||0;if(!(eq>0))return'übersprungen – OKX-Kontostand unbekannt (Verbindung prüfen)';
-if(OK.pos.length>=PP.maxOpen)return'übersprungen – schon '+OK.pos.length+' OKX-Positionen offen (Maximum '+PP.maxOpen+')';
+if(OK.pos.length>=PP.maxOpen)return'übersprungen – schon '+OK.pos.length+' OKX-Positionen offen (Maximum '+PP.maxOpen+')';{const sk=rrSkip(px,g);if(sk)return sk}
 const pl=riskPlan(px,g.stop,eq,+(OK.bal&&OK.bal.availEq)||eq);if(pl.err)return pl.err;const notional=pl.notional;
 try{const r=await okOpen({sym:c.sym,dir:g.dir,notional,lev:pl.lev,tp:String(g.target),sl:String(g.stop),meta:{score:g.score,reasons:g.reasons.slice(0,6),fav:!!c.fav,hot:!!c.hot,tf:c.tf||'',style:c.st||''}});return'an OKX Demo gesendet: '+r.sz+' Kontrakte '+r.inst+' · '+usd(r.notional)}catch(e){return'OKX Demo: '+e.message}}
 function okRender(){if(!$('okCard'))return;const set=OK.can&&OK.st.set;$('tDest').hidden=!set;if(!set&&PP.tdest==='okx')PP.tdest='app';
